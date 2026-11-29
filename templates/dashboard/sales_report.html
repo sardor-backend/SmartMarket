@@ -1,0 +1,105 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}Savdo Hisoboti va Statistika{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Sarlavha -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h3 class="fw-bold text-white mb-1">📊 Mahsulotlar Bo'yicha Savdo Hisoboti</h3>
+            <p class="text-muted mb-0">
+                {% if current_shop %}
+                    {{ current_shop.name }} do'koni bo'yicha saqlangan savdo statistikasi
+                {% else %}
+                    Bazadagi barcha saqlangan ma'lumotlar asosida umumiy statistika
+                {% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'dashboard:export_sales_excel' %}{% if current_shop %}?shop_id={{ current_shop.id }}{% endif %}" class="btn btn-success rounded-pill px-4 fw-semibold">
+                <i class="fas fa-file-excel me-1"></i> Excelga yuklab olish
+            </a>
+
+            <a href="{% url 'dashboard:dashboard_redirect' %}" class="btn btn-outline-light rounded-pill px-4">
+                <i class="fas fa-arrow-left me-1"></i> Orqaga
+            </a>
+        </div>
+    </div>
+
+    <!-- Umumiy Ko'rsatkich Kartalari -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-3 border-start border-success border-4 h-100">
+                <span class="text-muted small fw-semibold">Jami Savdo Tushumi</span>
+                <h3 class="fw-bold text-success mb-0 mt-1">{{ total_sales_amount|default:0|floatformat:0 }} so'm</h3>
+                <small class="text-secondary">Tanlangan davr / do'kon bo'yicha</small>
+            </div>
+        </div>
+
+        {% if total_profit is not None %}
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-3 border-start border-info border-4 h-100">
+                <span class="text-muted small fw-semibold">Jami Sof Foyda</span>
+                <h3 class="fw-bold text-info mb-0 mt-1">{{ total_profit|default:0|floatformat:0 }} so'm</h3>
+                <small class="text-secondary">Tannarx ayirmasi</small>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Hisobot Jadvali -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4">
+                <h5 class="fw-bold text-warning mb-3">📦 Mahsulotlar Kesimida Sotuvlar</h5>
+                <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary">
+                                <th>#</th>
+                                <th>Mahsulot Nomi</th>
+                                <th class="text-center">Jami Sotilgan Miqdor</th>
+                                <th class="text-end">Jami Tushum (So'm)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in product_report %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td class="fw-bold text-white">{{ item.product__title }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary rounded-pill px-3 py-2">
+                                        {{ item.total_qty }} {{ item.product__unit|default:"dona" }}
+                                    </span>
+                                </td>
+                                <td class="text-end text-success fw-bold">
+                                    {{ item.total_revenue|default:0|floatformat:0 }} so'm
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    Hozircha bazada saqlangan savdo ma'lumotlari mavjud emas.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        {% if product_report %}
+                        <tfoot class="border-top border-secondary">
+                            <tr>
+                                <td colspan="3" class="fw-bold text-end text-light">Jami Tushum:</td>
+                                <td class="text-end fw-bold text-success fs-5">
+                                    {{ total_sales_amount|default:0|floatformat:0 }} so'm
+                                </td>
+                            </tr>
+                        </tfoot>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

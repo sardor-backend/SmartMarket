@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}Profil Sozlamalari{% endblock %}
+{% block content_title %}{% trans 'Profil Sozlamalari' %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white">
+
+            <!-- Xatolik xabarlarini chiqarish -->
+            {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="text-center mb-4">
+                <!-- Rasm bor yoki yo'qligini tekshirib chiqarish -->
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="Avatar" class="rounded-circle shadow-sm mb-3" width="100" height="100" style="object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3 text-white fs-2" style="width: 100px; height: 100px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                {% endif %}
+                <h5 class="fw-bold text-white">{{ user.full_name|default:user.phone_number }}</h5>
+            </div>
+
+            <!-- 🌟 MUHIM: enctype="multipart/form-data" bo'lishi shart! -->
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="avatar" class="form-label">Profil rasmini o'zgartirish</label>
+                    <input type="file" class="form-control bg-secondary text-white border-0" id="avatar" name="avatar" accept="image/*">
+                </div>
+
+                <!-- Boshqa maydonlar (masalan, F.I.O) -->
+                <div class="mb-3">
+                    <label for="full_name" class="form-label">F.I.O</label>
+                    <input type="text" class="form-control bg-secondary text-white border-0" id="full_name" name="full_name" value="{{ user.full_name|default:'' }}">
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'dashboard:dashboard_redirect' %}" class="text-decoration-none text-muted">
+                        &larr; Orqaga qaytish
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill shadow-sm">
+                        Saqlash
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

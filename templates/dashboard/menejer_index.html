@@ -1,0 +1,291 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}Menejer Dashboard{% endblock %}
+
+{% block content_title %}{% trans 'Menejer Bosh Sahifasi | Manager' %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<!-- Tezkor Boshqaruv Tugmalari & Sozlamalar -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h5 class="fw-bold mb-1">⚙️ Menejer Boshqaruv Paneli</h5>
+                    <p class="text-muted mb-0">Mahsulotlar va kategoriyalarni boshqaring hamda kassirlar sotuvlarini kuzatib boring.</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'products:product_add' %}" class="btn btn-primary px-3 rounded-pill shadow-sm">
+                        <i class="fas fa-plus me-1"></i> Mahsulot qo'shish
+                    </a>
+                    <a href="{% url 'products:category_add' %}" class="btn btn-success px-3 rounded-pill shadow-sm">
+                        <i class="fas fa-folder-plus me-1"></i> Kategoriya qo'shish
+                    </a>
+                    <a href="{% url 'custom_auth:owner_settings' %}" class="btn btn-outline-light px-3 rounded-pill">
+                        <i class="fas fa-user-cog me-1"></i> Profil
+                    </a>
+                    <a href="{% url 'dashboard:sales_report' %}" class="btn btn-outline-warning rounded-pill px-3">
+                        <i class="fas fa-chart-bar me-1"></i> Savdo Hisoboti
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-secondary bg-dark text-white shadow-none h-100 rounded-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-2">Jami Mahsulotlar</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_products|default:"0" }}</h2>
+                    </div>
+                    <div class="icon-shape bg-primary text-white rounded p-3">
+                        <i class="fas fa-boxes fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-secondary bg-dark text-white shadow-none h-100 rounded-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-2">Kategoriyalar</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_categories|default:"0" }}</h2>
+                    </div>
+                    <div class="icon-shape bg-info text-white rounded p-3">
+                        <i class="fas fa-tags fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-secondary bg-dark text-white shadow-none h-100 rounded-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted text-uppercase mb-2">Oxirgi Sotuvlar</h6>
+                        <h2 class="mb-0 fw-bold">{{ recent_sales|length|default:"0" }}</h2>
+                    </div>
+                    <div class="icon-shape bg-success text-white rounded p-3">
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kassirlarning Oxirgi Harakatlari / Sotuvlari -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-secondary bg-dark text-white shadow-none rounded-4">
+            <div class="card-header bg-dark border-bottom border-secondary py-3">
+                <h5 class="mb-0 fw-bold text-white"><i class="fas fa-receipt text-warning me-2"></i>Kassirlarning Oxirgi Sotuv Harakatlari</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Kassir</th>
+                                <th>Mahsulotlar va Miqdor</th>
+                                <th>Jami Summa</th>
+                                <th>Vaqt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in recent_sales %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td class="fw-bold text-info">
+                                    <i class="fas fa-user-circle me-1"></i>{{ sale.cashier.username|default:"Kassir" }}
+                                </td>
+                                <td>
+                                    <ul class="list-unstyled mb-0 small">
+                                        {% for item in sale.items.all %}
+                                        <li>
+                                            <i class="fas fa-circle fa-2xs text-muted me-1"></i>
+                                            {{ item.product.title }} — {{ item.quantity }} {{ item.product.unit|default:"dona" }}
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                                <td class="fw-bold text-success">{{ sale.total_amount }} so'm</td>
+                                <td class="text-muted small">{{ sale.created_at|date:"j F Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">Hali kassirlar tomonidan sotuv harakatlari amalga oshirilmadi.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kategoriyalar Ro'yxati -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-secondary bg-dark text-white shadow-none rounded-4">
+            <div class="card-header bg-dark border-bottom border-secondary py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-white"><i class="fas fa-tags text-info me-2"></i>Kategoriyalar Ro'yxati</h5>
+                <a href="{% url 'products:category_add' %}" class="btn btn-sm btn-outline-success rounded-pill">
+                    <i class="fas fa-plus me-1"></i> Yangi kategoriya
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Kategoriya Nomi</th>
+                                <th>Yaratilgan Sana</th>
+                                <th class="text-end">Amallar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in categories %}
+                            <tr>
+                                <td>{{ categories_page_obj.start_index|add:forloop.counter0 }}</td>
+                                <td class="fw-bold">{{ category.name }}</td>
+                                <td>{{ category.created_at|date:"d.m.Y"|default:"-" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'products:category_edit' category.id %}" class="btn btn-sm btn-outline-warning rounded-pill">
+                                        <i class="fas fa-edit me-1"></i> Tahrirlash
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">Kategoriyalar topilmadi.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if categories_page_obj.has_other_pages %}
+            <div class="card-footer bg-dark border-top border-secondary py-3">
+                <nav aria-label="Category Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if categories_page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?category_page={{ categories_page_obj.previous_page_number }}{% if products_page_obj.number %}&product_page={{ products_page_obj.number }}{% endif %}">Oldingi</a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ categories_page_obj.number }} / {{ categories_page_obj.paginator.num_pages }}</span>
+                        </li>
+                        {% if categories_page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?category_page={{ categories_page_obj.next_page_number }}{% if products_page_obj.number %}&product_page={{ products_page_obj.number }}{% endif %}">Keyingi</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Mahsulotlar Ro'yxati va Tahrirlash -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-secondary bg-dark text-white shadow-none rounded-4">
+            <div class="card-header bg-dark border-bottom border-secondary py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-white"><i class="fas fa-box text-primary me-2"></i>Mahsulotlar Ro'yxati</h5>
+                <a href="{% url 'products:product_add' %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                    <i class="fas fa-plus me-1"></i> Yangi mahsulot
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nomi</th>
+                                <th>Kategoriyasi</th>
+                                <th>Narxi</th>
+                                <th>Qoldiq</th>
+                                <th class="text-end">Amallar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td>{{ products_page_obj.start_index|add:forloop.counter0 }}</td>
+                                <td class="fw-bold">{{ product.title }}</td>
+                                <td>{{ product.category.name|default:"-" }}</td>
+                                <td>{{ product.price }} so'm</td>
+                                <td>
+                                    {% if product.stock > product.min_stock|default:5 %}
+                                        <span class="badge bg-success">{{ product.stock }} {{ product.get_unit_display|default:"dona" }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ product.stock }} {{ product.get_unit_display|default:"dona" }} (Kam qoldi)</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'products:product_edit' product.id %}" class="btn btn-sm btn-outline-warning rounded-pill">
+                                        <i class="fas fa-edit me-1"></i> Tahrirlash
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">Mahsulotlar topilmadi.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if products_page_obj.has_other_pages %}
+            <div class="card-footer bg-dark border-top border-secondary py-3">
+                <nav aria-label="Product Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if products_page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?product_page={{ products_page_obj.previous_page_number }}{% if categories_page_obj.number %}&category_page={{ categories_page_obj.number }}{% endif %}">Oldingi</a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ products_page_obj.number }} / {{ products_page_obj.paginator.num_pages }}</span>
+                        </li>
+                        {% if products_page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?product_page={{ products_page_obj.next_page_number }}{% if categories_page_obj.number %}&category_page={{ categories_page_obj.number }}{% endif %}">Keyingi</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .icon-shape { width: 4rem; height: 4rem; display: flex; align-items: center; justify-content: center; }
+</style>
+{% endblock %}

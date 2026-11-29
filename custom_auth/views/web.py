@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth import get_user_model, login, logout
+from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -145,3 +145,82 @@ def shop_delete_view(request, shop_id):
     shop.delete()
     messages.success(request, "Do'kon o'chirildi.")
     return redirect('custom_auth:profile_settings')
+
+
+@login_required
+@user_passes_test(lambda u: u.is_active and u.role == Role.OWNER)
+def employee_edit_view(request, user_id):
+    employee = get_object_or_404(User, id=user_id)
+    shop = ShopProfile.objects.filter(owner=request.user, employees=employee).first()
+
+    if not shop:
+        messages.error(request, "Bu xodim sizning do'koningizga tegishli emas!")
+        return redirect('dashboard:employees_list')
+
+    if request.method == 'POST':
+        username = (request.POST.get('username') or '').strip()
+        role = (request.POST.get('role') or '').strip()
+        full_name = (request.POST.get('full_name') or '').strip()
+        password = (request.POST.get('password') or '').strip()
+
+        if not username:
+            messages.error(request, "Username kiritish majburiy!")
+            return render(request, 'dashboard/employee_edit.html', {'employee': employee, 'shop': shop})
+
+        if role not in (Role.MANAGER, Role.CASHIER):
+            messages.error(request, "Noto'g'ri rol tanlandi!")
+            return render(request, 'dashboard/employee_edit.html', {'employee': employee, 'shop': shop})
+
+        if User.objects.filter(username=username).exclude(id=employee.id).exists():
+            messages.error(request, "Bu username allaqachon band!")
+            return render(request, 'dashboard/employee_edit.html', {'employee': employee, 'shop': shop})
+
+        employee.username = username
+        employee.role = role
+        employee.full_name = full_name or None
+
+        if password:
+            employee.set_password(password)
+
+        employee.save()
+        messages.success(request, f"'{employee.username}' ma'lumotlari muvaffaqiyatli yangilandi!")
+        return redirect('dashboard:employees_list')
+
+    return render(request, 'dashboard/employee_edit.html', {'employee': employee, 'shop': shop})
+
+
+
+
+@login_required
+def password_change_view(request):
+    user = request.user
+
+    if request.method == 'POST':
+        old_password = (request.POST.get('old_password') or '').strip()
+        new_password1 = (request.POST.get('new_password1') or '').strip()
+        new_password2 = (request.POST.get('new_password2') or '').strip()
+
+        if not old_password or not new_password1 or not new_password2:
+            messages.error(request, "Barcha maydonlarni to'ldirish majburiy!")
+            return render(request, 'custom_auth/password_change.html')
+
+        if not user.check_password(old_password):
+            messages.error(request, "Joriy parol noto'g'ri kiritildi!")
+            return render(request, 'custom_auth/password_change.html')
+
+        if new_password1 != new_password2:
+            messages.error(request, "Yangi parollar bir-biriga mos kelmadi!")
+            return render(request, 'custom_auth/password_change.html')
+
+        if len(new_password1) < 6:
+            messages.error(request, "Yangi parol kamida 6 ta belgidan iborat bo'lishi kerak!")
+            return render(request, 'custom_auth/password_change.html')
+
+        user.set_password(new_password1)
+        user.save()
+        update_session_auth_hash(request, user)
+
+        messages.success(request, "Parolingiz muvaffaqiyatli o'zgartirildi!")
+        return redirect('dashboard:dashboard_redirect')
+
+    return render(request, 'custom_auth/password_change.html')

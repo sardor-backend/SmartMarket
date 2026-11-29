@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMarket POS - Loyihaning Mukammal Texnik Hujjatnomasi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --accent-yellow: #f59e0b;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 60px 0;
+        }
+
+        .card-custom {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card-custom:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .tech-badge {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background-color: rgba(56, 189, 248, 0.1);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .flow-step {
+            position: relative;
+            padding-left: 45px;
+            margin-bottom: 30px;
+        }
+
+        .flow-step::before {
+            content: '';
+            position: absolute;
+            left: 17px;
+            top: 35px;
+            bottom: -25px;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+
+        .flow-step:last-child::before {
+            display: none;
+        }
+
+        .flow-icon {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        .code-block {
+            background-color: #090d16;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #a5b4fc;
+        }
+
+        .table-dark-custom {
+            --bs-table-bg: #1e293b;
+            --bs-table-border-color: #334155;
+            color: var(--text-main);
+        }
+
+        .accordion-button {
+            background-color: #1a2332;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: #243044;
+            color: var(--accent-yellow);
+        }
+
+        .accordion-body {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-top: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <section class="hero-section text-center">
+        <div class="container">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3">TIZIM ARXITEKTURASI VA HUJJATNOMA</span>
+            <h1 class="display-4 fw-bold text-white mb-3">SmartMarket POS Framework & Data Flow</h1>
+            <p class="lead text-muted mx-auto" style="max-width: 800px;">
+                Ushbu sahifa SmartMarket loyihasidagi barcha kutubxonalar, ularning aniq vazifalari hamda ma'lumotlarning foydalanuvchidan ma'lumotlar bazasigacha bo'lgan to'liq harakatlanish jarayoni va xavfsizlik to'siqlarini tushuntirib beradi.
+            </p>
+        </div>
+    </section>
+
+    <div class="container py-5">
+
+        <!-- 1-BO'LIM: KUTUBXONALAR VA ULARNING LOYIHADAGI O'RNI -->
+        <div class="mb-5">
+            <h2 class="fw-bold mb-4 text-warning"><i class="fas fa-boxes me-2"></i>1. Kutubxonalar Ro'yxati va Amalga Oshiradigan Aniq Vazifalari</h2>
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle rounded-4 overflow-hidden">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Kutubxona nomi</th>
+                            <th>Versiyasi</th>
+                            <th>Loyihadagi Aniq Foydalanilgan Joyi (Fayl / Modul)</th>
+                            <th>Vazifasi va Tushuntirish</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold text-info">Django</td>
+                            <td><code>5.2.18</code></td>
+                            <td><code>config/</code>, <code>custom_auth/</code>, <code>products/</code>, <code>sales/</code>, <code>dashboard/</code></td>
+                            <td>Asosiy veb-karkas (Framework). Routing, Views, Forms, Models, ORM va Admin paneli o'zagini tashkil qiladi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">djangorestframework</td>
+                            <td><code>3.18.3</code></td>
+                            <td><code>sales/views.py (SaleViewSet)</code>, <code>products/views.py</code></td>
+                            <td>Web (HTML) va Mobile (REST API) uchun JSON ma'lumotlar qaytaruvchi API endpointlarni yaratish uchun qo'llaniladi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">djangorestframework_simplejwt <br> & PyJWT</td>
+                            <td><code>5.5.1</code> / <code>2.15.1</code></td>
+                            <td><code>custom_auth/views.py (LogoutView va JWT tokens)</code></td>
+                            <td>Mobil ilovalar va tashqi mijozlar uchun foydalanuvchini <code>Access</code> va <code>Refresh</code> tokenlar orqali parolsiz va xavfsiz autentifikatsiya qiladi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">djoser</td>
+                            <td><code>2.3.5</code></td>
+                            <td><code>config/urls.py (auth endpoints)</code></td>
+                            <td>Foydalanuvchilarni ro'yxatdan o'tkazish, parolni tiklash va profilni boshqarish uchun tayyor va tayyorlangan API nuqtalarini beradi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">python-telegram-bot</td>
+                            <td><code>22.8</code></td>
+                            <td>Telegram Bot loyihasi (Asinxron bot integratsiyasi)</td>
+                            <td>Kassir yoki Owner telefon raqami orqali tizimga kirishda Telegram orqali 6 xonali tasdiqlash kodi (`verification_code`) yuborish va <code>tg_auth</code> tokenini tekshirish jarayonida ishlaydi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">psycopg2 / psycopg2-binary</td>
+                            <td><code>2.9.13</code></td>
+                            <td><code>config/settings.py (DATABASES)</code></td>
+                            <td>Django ORM so'rovlarini PostgreSQL ma'lumotlar bazasiga tushunarli bo'lgan SQL tiliga o'giruvchi drayver.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">django-jazzmin</td>
+                            <td><code>3.0.5</code></td>
+                            <td><code>config/settings.py (INSTALLED_APPS)</code></td>
+                            <td>Standart oq Django admin paneli interfeysini zamonaviy va quyuq (dark mode) boshqaruv paneliga almashtiradi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">openpyxl</td>
+                            <td><code>3.1.5</code></td>
+                            <td><code>sales/views.py (export_sales_excel)</code></td>
+                            <td>Savdo tarixi va mahsulotlar hisobotini Excel (`.xlsx`) fayli ko'rinishida generatsiya qilib, yuklab beradi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">pillow</td>
+                            <td><code>13.0.0</code></td>
+                            <td><code>products/models.py (Product.image)</code>, <code>custom_auth/models.py (User.avatar)</code></td>
+                            <td>Foydalanuvchi va mahsulot rasmlarini yuklash, o'lchamini kesish va saqlash funksiyalarini ta'minlaydi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">python-dotenv</td>
+                            <td><code>1.2.4</code></td>
+                            <td><code>config/settings.py</code></td>
+                            <td>Maxfiy parollar (`SECRET_KEY`, Baza kodi, Bot tokeni)ni `.env` faylidan xavfsiz holatda o'qib beradi.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-info">gunicorn</td>
+                            <td><code>26.2.0</code></td>
+                            <td>Production (Docker / Linux Server) muhiti</td>
+                            <td>Python kodi bilan veb-server (Nginx) o'rtasida bog'lovchi WSGI server vazifasini bajaradi.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <hr class="border-secondary my-5">
+
+        <!-- 2-BO'LIM: MA'LUMOTLAR HAKAKATI (DATA FLOW) -->
+        <div class="mb-5">
+            <h2 class="fw-bold mb-4 text-warning"><i class="fas fa-route me-2"></i>2. POS Savdo Qilish va Chek Qaytarishda Ma'lumotlar Oqimi (Data Flow)</h2>
+            <p class="text-muted mb-4">Mijoz POS terminalda xarid qilganda yoki "Qaytarish" (Refund) tugmasi bosilganda ma'lumotlar quyidagi bosqichma-bosqich to'siqlardan o'tadi:</p>
+
+            <div class="row">
+                <div class="col-lg-12">
+                    <!-- Step 1 -->
+                    <div class="flow-step">
+                        <div class="flow-icon">1</div>
+                        <h4 class="fw-bold text-white">Mijoz (Frontend JS / POS terminal)</h4>
+                        <p class="text-muted">Foydalanuvchi "To'lovni saqlash" yoki "Qaytarish" tugmasini bosadi. JS funksiyasi (masalan: <code>returnSale(saleId)</code> yoki POS kart) JSON ma'lumotlarni yig'adi hamda HTTP POST so'rovini hosil qiladi.</p>
+                        <div class="code-block mb-2">fetch('/sales/api/1/refund/', { method: 'POST', headers: {'X-CSRFToken': csrfToken, ...} })</div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flow-step">
+                        <div class="flow-icon">2</div>
+                        <h4 class="fw-bold text-white">Security Barrier 1: CSRF & Session Middleware</h4>
+                        <p class="text-muted">Django birinchi navbatda so'rovni xavfsizlik elagidan o'tkazadi:</p>
+                        <ul>
+                            <li><strong>SessionAuthentication:</strong> Brauzer yuborgan cookie fayl orqali request.user kimligini aniqlaydi.</li>
+                            <li><strong>CSRF Token Check:</strong> So'rov kiberhujum (Cross-Site Request Forgery) emasligini tasdiqlaydi.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flow-step">
+                        <div class="flow-icon">3</div>
+                        <h4 class="fw-bold text-white">Routing & View Resolution</h4>
+                        <p class="text-muted">So'rov URL bo'yicha tegishli kontrollerga (View) boradi:</p>
+                        <p class="text-info mb-1"><code>urls.py</code> $\rightarrow$ <code>sales/views.py (SaleViewSet.refund)</code> yoki <code>create_sale_api</code></p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flow-step">
+                        <div class="flow-icon">4</div>
+                        <h4 class="fw-bold text-white">Context & Shop Verification (`get_current_user_shop`)</h4>
+                        <p class="text-muted">Tizim <code>get_current_user_shop(request)</code> yordamida foydalanuvchining roliga qarab (Owner/Cashier/Manager) u qaysi do'konga mansubligini va vakolati yetarlimi-yo'qligini tekshiradi.</p>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="flow-step">
+                        <div class="flow-icon">5</div>
+                        <h4 class="fw-bold text-white">Service Layer & Database Concurrency (`select_for_update` & `transaction.atomic`)</h4>
+                        <p class="text-muted">Ma'lumotlar bazasi bilan ishlashda xatolik va poyga holatlari (race conditions) oldi olinadi:</p>
+                        <div class="card p-3 bg-dark border-secondary">
+                            <p class="mb-1 text-warning"><i class="fas fa-lock me-2"></i><strong>Ombor xavfsizligi:</strong></p>
+                            <p class="small text-muted mb-0"><code>with transaction.atomic():</code> – tranzaksiya to'liq tugamasa hech narsa bazaga saqlanmaydi. <br><code>Product.objects.select_for_update()</code> – bir vaqtda ikkita kassa bitta mahsulotni sotmoqchi bo'lsa, qoldiqni bazada vaqtincha qulflab turadi.</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="flow-step">
+                        <div class="flow-icon">6</div>
+                        <h4 class="fw-bold text-white">ORM Response & JSON Formatting</h4>
+                        <p class="text-muted">Tranzaksiya muvaffaqiyatli yakunlangach, javob obyekti tayyorlanib qaytariladi:</p>
+                        <div class="code-block">JsonResponse({'status': 'success', 'message': "Chek muvaffaqiyatli qaytarildi!"})</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="border-secondary my-5">
+
+        <!-- 3-BO'LIM: TELEGRAM AUTHENTICATION KETMA-KETLIGI -->
+        <div class="mb-5">
+            <h2 class="fw-bold mb-4 text-warning"><i class="fab fa-telegram me-2"></i>3. Telegram Bot Orqali Parolsiz Kirish Sxemasi</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card card-custom p-4 h-100">
+                        <h5 class="fw-bold text-info"><i class="fas fa-mobile-alt me-2"></i>1-Bosqich: Tel kiritish</h5>
+                        <p class="small text-muted">Foydalanuvchi telefon raqamini kiritadi. Server bazadan foydalanuvchini topib, <code>secrets.token_urlsafe(32)</code> yordamida unikal <code>tg_auth</code> token generatsiya qiladi hamda botga havola beradi.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-custom p-4 h-100">
+                        <h5 class="fw-bold text-info"><i class="fab fa-telegram-plane me-2"></i>2-Bosqich: Botda Tasdiqlash</h5>
+                        <p class="small text-muted">Foydalanuvchi Telegram Botda <code>/start {tg_auth}</code> tugmasini bosadi. Bot foydalanuvchining Telegram ID va telefon raqamini mosligini tekshirib, 6 xonali tasdiqlash kodini bazaga yozadi.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-custom p-4 h-100">
+                        <h5 class="fw-bold text-info"><i class="fas fa-key me-2"></i>3-Bosqich: Tizimga Kirish</h5>
+                        <p class="small text-muted">Foydalanuvchi saytda Telegram yuborgan 6 xonali kodni kiritadi. Server koddni tekshirib, Django'ning <code>login(request, user)</code> funksiyasi orqali unga sessiya ochib beradi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

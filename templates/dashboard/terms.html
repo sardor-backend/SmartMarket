@@ -1,0 +1,280 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}Foydalanish shartlari - SmartMarket{% endblock %}
+
+{% block content %}
+
+<style>
+    .terms-wrapper {
+        max-width: 950px;
+        margin: 12px auto 24px;
+        padding: 0 8px;
+    }
+
+    .terms-card {
+        background: #212529;
+        color: #f8f9fa;
+        border: 1px solid #343a40;
+        border-radius: 18px;
+        padding: 36px 40px;
+        box-shadow: 0 10px 35px rgba(0,0,0,.25);
+    }
+
+    .terms-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .terms-header h2 {
+        font-weight: 800;
+        color: #20c997;
+    }
+
+    .terms-header p {
+        color: #adb5bd;
+        font-size: 14px;
+    }
+
+    .terms-nav {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid #343a40;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 28px;
+    }
+
+    .terms-nav a {
+        color: #ced4da;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .terms-nav a:hover {
+        color: #20c997;
+        text-decoration: underline;
+    }
+
+    .terms-section {
+        margin-bottom: 26px;
+        scroll-margin-top: 20px;
+    }
+
+    .terms-section h5 {
+        color: #20c997;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .terms-section p,
+    .terms-section li {
+        color: #ced4da;
+        line-height: 1.8;
+        font-size: 14px;
+    }
+
+    .terms-section ul {
+        padding-left: 22px;
+        margin-bottom: 0;
+    }
+
+    .terms-footer {
+        border-top: 1px solid #495057;
+        padding-top: 20px;
+        margin-top: 30px;
+        text-align: center;
+        color: #adb5bd;
+        font-size: 13px;
+    }
+
+    .back-btn {
+        border-radius: 50px;
+        padding: 10px 25px;
+    }
+
+    @media(max-width: 576px) {
+        .terms-card {
+            padding: 22px 18px;
+        }
+    }
+</style>
+
+<div class="col-12">
+    <div class="terms-wrapper">
+        <div class="terms-card">
+
+            <div class="terms-header">
+                <span class="badge bg-success mb-3">HUQUQIY HUJJAT</span>
+
+                <h2>Foydalanish shartlari</h2>
+
+                <p>Oxirgi yangilanish: 8-noyabr, 2026</p>
+
+                <p class="mt-2 mb-0">
+                    SmartMarket platformasidan foydalanish qoidalari
+                </p>
+            </div>
+
+            <div class="terms-nav">
+                <div class="small fw-bold text-muted mb-2">Bo'limlarga tez o'tish:</div>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#sec-1">1. Umumiy qoidalar</a>
+                    <a href="#sec-2">2. Hisob va xavfsizlik</a>
+                    <a href="#sec-3">3. Mahsulotlar</a>
+                    <a href="#sec-4">4. Ombor nazorati</a>
+                    <a href="#sec-5">5. Savdo va moliya</a>
+                    <a href="#sec-6">6. Huquq va majburiyatlar</a>
+                    <a href="#sec-7">7. Maxfiylik</a>
+                    <a href="#sec-8">8. Taqiqlar</a>
+                    <a href="#sec-9">9. Javobgarlik</a>
+                    <a href="#sec-10">10. Yakuniy qoidalar</a>
+                </div>
+            </div>
+
+            <div class="terms-section">
+                <h5>SmartMarket platformasiga xush kelibsiz!</h5>
+
+                <p>
+                    SmartMarket — do'kon faoliyatini boshqarish,
+                    mahsulotlarni hisobga olish, ombordagi qoldiqlarni
+                    nazorat qilish va savdo jarayonlarini tartibga solish
+                    uchun mo'ljallangan axborot tizimidir.
+                </p>
+
+                <p class="mb-0">
+                    Platformadan foydalanish orqali siz quyida keltirilgan
+                    foydalanish shartlariga rozilik bildirasiz.
+                </p>
+            </div>
+
+            <div id="sec-1" class="terms-section">
+                <h5>1. Umumiy qoidalar</h5>
+                <ul>
+                    <li>SmartMarket do'kon va mahsulotlarni boshqarish uchun yaratilgan tizim hisoblanadi.</li>
+                    <li>Tizimdan faqat belgilangan maqsadlarda foydalanish mumkin.</li>
+                    <li>Foydalanuvchi platformadagi qoidalarga rioya qilishi shart.</li>
+                    <li>Platforma ma'muriyati xizmat imkoniyatlarini yangilash va takomillashtirish huquqiga ega.</li>
+                    <li>Shartlarga kiritilgan muhim o'zgarishlar foydalanuvchilarga yetkaziladi.</li>
+                </ul>
+            </div>
+
+            <div id="sec-2" class="terms-section">
+                <h5>2. Ro'yxatdan o'tish va foydalanuvchi hisobi</h5>
+                <ul>
+                    <li>Tizimdan foydalanish uchun ro'yxatdan o'tish talab qilinishi mumkin.</li>
+                    <li>Foydalanuvchi ro'yxatdan o'tishda haqiqiy ma'lumotlarni taqdim etishi kerak.</li>
+                    <li>Har bir foydalanuvchi o'z hisobining xavfsizligi uchun javobgardir.</li>
+                    <li>Login, parol va tasdiqlash kodlarini boshqa shaxslarga berish tavsiya etilmaydi.</li>
+                    <li>Ruxsatsiz shaxslarning hisobdan foydalanishiga yo'l qo'ymaslik kerak.</li>
+                </ul>
+            </div>
+
+            <div id="sec-3" class="terms-section">
+                <h5>3. Mahsulotlarni boshqarish</h5>
+                <ul>
+                    <li>Foydalanuvchi tizimga mahsulot nomi, narxi, miqdori va boshqa ma'lumotlarni to'g'ri kiritishi shart.</li>
+                    <li>Mahsulotlar haqidagi ma'lumotlarning to'g'riligi ularni kiritgan foydalanuvchi zimmasida bo'ladi.</li>
+                    <li>Mahsulotlarni qo'shish, tahrirlash va o'chirish faqat tegishli ruxsatga ega foydalanuvchilar tomonidan amalga oshiriladi.</li>
+                    <li>Mahsulot qoldiqlari va ombor ma'lumotlari muntazam tekshirib borilishi kerak.</li>
+                    <li>Ataylab noto'g'ri ma'lumot kiritish yoki tizimdagi hisob-kitoblarni buzish taqiqlanadi.</li>
+                </ul>
+            </div>
+
+            <div id="sec-4" class="terms-section">
+                <h5>4. Ombor va mahsulot qoldiqlarini nazorat qilish</h5>
+                <ul>
+                    <li>Tizimdagi mahsulot qoldiqlari foydalanuvchi kiritgan ma'lumotlar asosida shakllanadi.</li>
+                    <li>Mahsulot kirimi va chiqimi o'z vaqtida qayd etilishi kerak.</li>
+                    <li>Ombordagi haqiqiy mahsulotlar soni tizimdagi ma'lumotlar bilan solishtirib borilishi lozim.</li>
+                    <li>Hisob-kitobdagi xatolar aniqlanganda tegishli tuzatishlar kiritilishi kerak.</li>
+                    <li>Ma'lumotlarni ruxsatsiz o'zgartirish yoki o'chirish mumkin emas.</li>
+                </ul>
+            </div>
+
+            <div id="sec-5" class="terms-section">
+                <h5>5. Savdo va moliyaviy ma'lumotlar</h5>
+                <ul>
+                    <li>Savdo va mahsulot narxlari haqidagi ma'lumotlar aniq kiritilishi kerak.</li>
+                    <li>Tizimdagi hisobotlar kiritilgan ma'lumotlar asosida shakllantiriladi.</li>
+                    <li>Foydalanuvchi noto'g'ri kiritilgan savdo ma'lumotlari uchun javobgar hisoblanadi.</li>
+                    <li>Tizimdagi hisobotlar do'konning ichki hisob-kitoblarini yuritishga yordam beradi.</li>
+                    <li>Hisobotlardan foydalanishda ma'lumotlarning to'g'riligini tekshirish foydalanuvchi zimmasida bo'ladi.</li>
+                </ul>
+            </div>
+
+            <div id="sec-6" class="terms-section">
+                <h5>6. Foydalanuvchi huquqlari va majburiyatlari</h5>
+                <p>Foydalanuvchi quyidagi huquqlarga ega:</p>
+                <ul>
+                    <li>O'ziga berilgan ruxsat doirasida mahsulotlarni boshqarish.</li>
+                    <li>Ombor qoldiqlari va savdo hisobotlarini ko'rish.</li>
+                    <li>Tizimdan foydalanish jarayonida yuzaga kelgan muammolar haqida administratorga xabar berish.</li>
+                </ul>
+
+                <p class="mt-3">Foydalanuvchi quyidagilarga majbur:</p>
+                <ul>
+                    <li>Tizimdan qonuniy va belgilangan maqsadda foydalanish.</li>
+                    <li>Boshqa foydalanuvchilarning ma'lumotlariga ruxsatsiz aralashmaslik.</li>
+                    <li>Tizim faoliyatiga zarar yetkazuvchi harakatlarni amalga oshirmaslik.</li>
+                    <li>O'ziga berilgan login va parollarni himoya qilish.</li>
+                </ul>
+            </div>
+
+            <div id="sec-7" class="terms-section">
+                <h5>7. Ma'lumotlar xavfsizligi va maxfiylik</h5>
+                <ul>
+                    <li>Foydalanuvchilarning shaxsiy ma'lumotlari xizmat ko'rsatish maqsadida qayta ishlanishi mumkin.</li>
+                    <li>Do'kon va mahsulot ma'lumotlarining maxfiyligi ta'minlanishi kerak.</li>
+                    <li>Ma'lumotlardan ruxsatsiz foydalanish, tarqatish yoki uchinchi shaxslarga berish taqiqlanadi.</li>
+                    <li>Foydalanuvchi o'z hisobiga tegishli kirish ma'lumotlarini sir saqlashi shart.</li>
+                </ul>
+            </div>
+
+            <div id="sec-8" class="terms-section">
+                <h5>8. Taqiqlangan harakatlar</h5>
+                <ul>
+                    <li>Tizimga ruxsatsiz kirishga urinish.</li>
+                    <li>Boshqa foydalanuvchilarning hisoblaridan foydalanish.</li>
+                    <li>Mahsulotlar va ombor ma'lumotlarini ataylab buzish.</li>
+                    <li>Tizim ishiga xalaqit beruvchi zararli dasturlardan foydalanish.</li>
+                    <li>Ma'lumotlarni noqonuniy nusxalash yoki tarqatish.</li>
+                    <li>Tizimdagi mavjud zaifliklardan noqonuniy maqsadlarda foydalanish.</li>
+                </ul>
+            </div>
+
+            <div id="sec-9" class="terms-section">
+                <h5>9. Javobgarlik</h5>
+                <ul>
+                    <li>Foydalanuvchi tomonidan kiritilgan noto'g'ri ma'lumotlar oqibatlari uchun foydalanuvchi javobgar bo'ladi.</li>
+                    <li>Foydalanuvchi o'z hisobidan amalga oshirilgan harakatlar uchun javobgardir.</li>
+                    <li>Texnik xizmat ko'rsatish yoki kutilmagan nosozliklar sababli tizim faoliyatida vaqtinchalik uzilishlar yuz berishi mumkin.</li>
+                    <li>Ma'lumotlarni muntazam zaxiralash va xavfsiz saqlash tavsiya etiladi.</li>
+                </ul>
+            </div>
+
+            <div id="sec-10" class="terms-section">
+                <h5>10. Yakuniy qoidalar</h5>
+                <ul>
+                    <li>Ushbu shartlar SmartMarket platformasidan foydalanish tartibini belgilaydi.</li>
+                    <li>Shartlarning ayrim bandlari o'zgartirilishi yoki yangilanishi mumkin.</li>
+                    <li>Foydalanuvchi yangilangan shartlar bilan tanishib borishi kerak.</li>
+                    <li>Platformadan foydalanishda amaldagi qonunchilik talablariga rioya qilinishi lozim.</li>
+                </ul>
+            </div>
+
+            <div class="terms-footer">
+                <p class="mb-3">
+                    SmartMarket — do'koningizni boshqarish va mahsulotlaringizni nazorat qilish tizimi.
+                </p>
+
+                <a href="{% url 'dashboard:dashboard_redirect' %}"
+                   class="btn btn-success back-btn">
+                    <i class="fas fa-arrow-left me-1"></i> Orqaga qaytish
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

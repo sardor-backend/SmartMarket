@@ -1,0 +1,36 @@
+<nav class="dh-sidebar">
+    <div class="navbar-wrapper">
+        <div class="m-header p-3 text-center">
+            <a href="{% url 'dashboard:dashboard_redirect' %}" class="b-brand text-primary text-decoration-none fw-bold fs-5">
+                SmartMarket
+            </a>
+        </div>
+        <div class="navbar-content px-3">
+            <div class="card dh-user-card mb-3 bg-dark border-secondary">
+                <div class="card-body p-2">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1 ms-2">
+                            <h6 class="mb-0 fw-bold text-white">
+                                {{ request.user.username|default:"Foydalanuvchi" }}
+                            </h6>
+                            <small class="text-muted">
+                                Rol: {{ request.user.get_role_display|default:request.user.role|default:"owner" }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Faqat asosiy bosh sahifa havolasi qoladi, qolgan barcha bo'limlar dashboardda tugma qilingan -->
+            <ul class="dh-navbar list-unstyled">
+                <li class="dh-item mb-2">
+                    <a href="{% url 'dashboard:dashboard_redirect' %}" class="dh-link d-flex align-items-center text-decoration-none p-2 rounded text-white">
+                        <span class="dh-micon me-2"><i class="nav-icon hgi hgi-stroke hgi-home-01"></i></span>
+                        <span class="dh-mtext">Bosh sahifa</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="dh-menu-overlay d-none"></div>
+</nav>

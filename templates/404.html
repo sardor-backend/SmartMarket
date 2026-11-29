@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Sahifa topilmadi (404){% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+        <div class="col-md-6 text-center">
+            <div class="card border-0 shadow-lg rounded-4 p-5 bg-dark text-white">
+                <div class="mb-4">
+                    <i class="fas fa-exclamation-triangle text-warning display-1"></i>
+                </div>
+                <h1 class="display-3 fw-bold text-warning mb-2">404</h1>
+                <h3 class="fw-bold mb-3">Afsuski, bunday sahifa topilmadi</h3>
+                <p class="text-muted mb-4">
+                    Siz qidirayotgan sahifa o'chirilgan, nomi o'zgartirilgan yoki vaqtincha mavjud bo'lmasligi mumkin.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'dashboard:dashboard_redirect' %}" class="btn btn-primary rounded-pill px-4 fw-bold">
+                        <i class="fas fa-home me-1"></i> Bosh sahifaga qaytish
+                    </a>
+                    <button onclick="history.back()" class="btn btn-outline-light rounded-pill px-4">
+                        <i class="fas fa-arrow-left me-1"></i> Orqaga qaytish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

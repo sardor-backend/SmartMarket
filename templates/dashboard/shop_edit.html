@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Do'konni tahrirlash - SmartMarket{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4 p-4 bg-dark text-white">
+
+            <h3 class="fw-bold mb-4 text-center">Do'kon ma'lumotlarini tahrirlash</h3>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} py-2 small mb-3">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Do'kon egasi</label>
+                    <input type="text" class="form-control bg-secondary bg-opacity-25 text-white border-secondary"
+                           value="{{ shop.owner.username|default:shop.owner.phone_number|default:'-' }}" disabled>
+                </div>
+
+                {% if shop.name is not None %}
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Do'kon nomi *</label>
+                    <input type="text" name="name" class="form-control" value="{{ shop.name }}" required>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Do'kon manzili *</label>
+                    <input type="text" name="shop_address" class="form-control"
+                           value="{{ shop.shop_address|default:shop.address|default:'' }}" required>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'dashboard:shop_list' %}" class="text-decoration-none text-muted small">
+                        ← Orqaga qaytish
+                    </a>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow-sm">
+                        Saqlash 💾
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

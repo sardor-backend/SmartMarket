@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Xodimni tahrirlash - SmartMarket{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg rounded-4 p-4 bg-dark text-white">
+
+            <h3 class="fw-bold mb-4 text-center">Xodim ma'lumotlarini tahrirlash</h3>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Username</label>
+                    <input type="text" name="username" class="form-control" value="{{ employee.username }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Full name</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ employee.full_name }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Yangi parol (o'zgartirmaslik uchun bo'sh qoldiring)</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Roli</label>
+                    <select name="role" class="form-select">
+                        <option value="manager" {% if employee.role == 'manager' %}selected{% endif %}>Menejer</option>
+                        <option value="cashier" {% if employee.role == 'cashier' %}selected{% endif %}>Kassir</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Telegram ID (📲 <a href="https://t.me/GetMyIDo_Bot" target="_blank">@GetMyIDo_Bot</a> dan olinadi)</label>
+                    <input type="text" name="telegram_id" class="form-control" value="{{ employee.telegram_id|default:'' }}" required>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'dashboard:employees_list' %}" class="text-decoration-none text-muted small">
+                        ← Orqaga qaytish
+                    </a>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold shadow-sm">
+                        Saqlash 💾
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}POS Terminal - Savdo oynasi{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Chap tomon: Mahsulotlar katalogi (Chekbox va Tanlash imkoniyati bilan) -->
+    <div class="col-md-7 mb-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white h-100">
+            <h4 class="fw-bold mb-3 text-warning">📦 Mahsulotlar katalogi</h4>
+            <input type="text" id="productSearch" class="form-control bg-secondary text-white border-0 mb-3" placeholder="Mahsulot nomini izlash...">
+
+            <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                <table class="table table-dark table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Nomi</th>
+                            <th>Narxi</th>
+                            <th>Omborda</th>
+                            <th class="text-end">Tanlash</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productList">
+                        {% for product in products %}
+                        <tr>
+                            <td class="fw-bold">{{ product.name|default:product.title }}</td>
+                            <td>{{ product.price }} so'm</td>
+                            <td><span class="badge bg-info">{{ product.stock }} dona</span></td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 addToCart"
+                                        data-id="{{ product.id }}"
+                                        data-name="{{ product.name|default:product.title }}"
+                                        data-price="{{ product.price }}"
+                                        data-stock="{{ product.stock }}">
+                                    <i class="fas fa-check-square me-1"></i> Tanlash
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Bu do'konda hozircha mahsulotlar mavjud emas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- O'ng tomon: Xaridor Savati va Hisob-kitob -->
+    <div class="col-md-5 mb-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h4 class="fw-bold mb-3 text-success">🛒 Xaridor Savati</h4>
+                <div class="table-responsive" style="max-height: 330px; overflow-y: auto;">
+                    <table class="table table-dark table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Nomi</th>
+                                <th>Soni</th>
+                                <th>Narxi (Jami)</th>
+                                <th class="text-end">O'chirish</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartTableBody">
+                            <tr id="emptyCartRow">
+                                <td colspan="4" class="text-center text-muted py-4">Savat bo'sh. Mahsulot tanlang.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <hr class="border-secondary my-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0 fw-bold text-light">Jami summa:</h5>
+                    <h3 class="mb-0 fw-bold text-success" id="grandTotal">0 so'm</h3>
+                </div>
+
+                <!-- Saqlash va Orqaga qaytish tugmalari -->
+                <div class="d-flex gap-2">
+                    <button type="button" id="checkoutBtn" class="btn btn-success flex-grow-1 rounded-pill py-2 fw-bold" disabled>
+                        <i class="fas fa-check-circle me-1"></i> Saqlash (Sotish)
+                    </button>
+                    <a href="{% url 'dashboard:cashier_dashboard' %}" class="btn btn-outline-light rounded-pill py-2 px-4">
+                        <i class="fas fa-arrow-left me-1"></i> Orqaga qaytish
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript orqali boshqarish -->
+<script>
+    let cart = [];
+
+    // Mahsulot qatoridagi "Tanlash" tugmasi bosilganda
+    document.querySelectorAll('.addToCart').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = String(this.dataset.id);
+            const name = this.dataset.name;
+            const unit = this.dataset.unit || 'dona';
+            const price = parseFloat(this.dataset.price);
+            const stock = parseFloat(this.dataset.stock);
+
+            if (isNaN(price) || isNaN(stock) || stock <= 0) {
+                alert("Mahsulot narxi yoki ombor qoldig'i noto'g'ri!");
+                return;
+            }
+
+            let qtyInput = prompt(
+                `"${name}" dan xaridor qancha olmoqchi?\n(Omborda mavjud: ${stock} ${unit})`,
+                "1"
+            );
+            if (qtyInput === null) return;
+
+            let quantity = parseFloat(String(qtyInput).replace(',', '.'));
+            if (isNaN(quantity) || quantity <= 0) {
+                alert("Iltimos, 0 dan katta to'g'ri son kiriting!");
+                return;
+            }
+
+            if (quantity > stock) {
+                alert(`Xatolik! Omborda faqat ${stock} ${unit} mavjud.`);
+                return;
+            }
+
+            let existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                if (existingItem.quantity + quantity > stock) {
+                    alert(`Kiritilgan umumiy miqdor ombordagi zaxiradan (${stock} ${unit}) oshib ketdi!`);
+                    return;
+                }
+                existingItem.quantity = Number((existingItem.quantity + quantity).toFixed(3));
+            } else {
+                cart.push({
+                    id,
+                    name,
+                    unit,
+                    price,
+                    stock,
+                    quantity: Number(quantity.toFixed(3)),
+                });
+            }
+
+            updateCartUI();
+        });
+    });
+
+    // Savatni ekranda yangilash, narxlarni va jami summani hisoblash
+    function updateCartUI() {
+        const tbody = document.getElementById('cartTableBody');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        tbody.innerHTML = '';
+
+        if (cart.length === 0) {
+            tbody.innerHTML = `<tr id="emptyCartRow"><td colspan="4" class="text-center text-muted py-4">Savat bo'sh. Mahsulot tanlang.</td></tr>`;
+            document.getElementById('grandTotal').innerText = "0 so'm";
+            checkoutBtn.disabled = true;
+            return;
+        }
+
+        let grandTotal = 0;
+        cart.forEach((item) => {
+            let totalItemPrice = item.price * item.quantity;
+            grandTotal += totalItemPrice;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold">
+                        ${item.name}<br>
+                        <small class="text-muted">Qoldiq: ${item.stock} ${item.unit}</small>
+                    </td>
+                    <td>
+                        <input type="number"
+                               min="0.001"
+                               max="${item.stock}"
+                               step="any"
+                               value="${item.quantity}"
+                               class="form-control form-control-sm bg-secondary text-white border-0 text-center"
+                               style="width: 78px;"
+                               onchange="changeQuantity('${item.id}', this.value)">
+                    </td>
+                    <td>
+                        <small class="text-muted">${item.price.toLocaleString()} x ${item.quantity}</small><br>
+                        <span class="fw-bold text-warning">${totalItemPrice.toLocaleString()} so'm</span>
+                    </td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" onclick="removeFromCart('${item.id}')" title="O'chirish">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById('grandTotal').innerText = grandTotal.toLocaleString() + " so'm";
+        checkoutBtn.disabled = false;
+    }
+
+    // Savatdagi miqdorni o'zgartirganda ombor zaxirasini tekshirish
+    function changeQuantity(id, newQty) {
+        let item = cart.find(i => i.id === id);
+        if (!item) return;
+
+        let quantity = parseFloat(String(newQty).replace(',', '.'));
+        if (isNaN(quantity) || quantity <= 0) {
+            removeFromCart(id);
+            return;
+        }
+
+        if (quantity > item.stock) {
+            alert(`Xatolik! "${item.name}" dan omborda faqat ${item.stock} ${item.unit} mavjud.`);
+            updateCartUI();
+            return;
+        }
+
+        item.quantity = Number(quantity.toFixed(3));
+        updateCartUI();
+    }
+
+    // Mahsulotni savatdan olib tashlash
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        updateCartUI();
+    }
+
+    // Qidiruv funksiyasi
+    document.getElementById('productSearch').addEventListener('input', function() {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll('#productList tr');
+        rows.forEach(row => {
+            if (row.cells.length > 1) {
+                let text = row.cells[0].innerText.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            }
+        });
+    });
+
+    // Saqlash (Sotishni yakunlab bazaga yuborish)
+    document.getElementById('checkoutBtn').addEventListener('click', function() {
+        if (cart.length === 0) return;
+
+        if (!confirm("Savdoni yakunlashni va bazaga saqlashni tasdiqlaysizmi?")) return;
+
+        const checkoutBtn = this;
+        const originalText = checkoutBtn.innerHTML;
+        checkoutBtn.disabled = true;
+        checkoutBtn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> Saqlanmoqda...`;
+
+        const payloadCart = cart.map(item => ({
+            id: item.id,
+            quantity: item.quantity,
+        }));
+
+        fetch("{% url 'dashboard:create_sale_api' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ cart: payloadCart })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert("Savdo muvaffaqiyatli saqlandi!");
+                window.location.href = "{% url 'dashboard:cashier_dashboard' %}";
+            } else {
+                alert("Xatolik: " + data.message);
+                checkoutBtn.disabled = false;
+                checkoutBtn.innerHTML = originalText;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("Serverda xatolik yuz berdi!");
+            checkoutBtn.disabled = false;
+            checkoutBtn.innerHTML = originalText;
+        });
+    });
+</script>
+{% endblock %}
