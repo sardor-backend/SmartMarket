@@ -120,6 +120,7 @@ def employee_list_view(request):
 @login_required
 @user_passes_test(owner_only)
 def employee_toggle_status_view(request, employee_id):
+    # bu funksiya frontend da tugma ko'rinishida boshqariladi
     if request.method != 'POST':
         return redirect('custom_auth:employee_list')
 
