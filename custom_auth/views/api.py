@@ -87,3 +87,57 @@ class LogoutAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response({'detail': "Tizimdan muvaffaqiyatli chiqildi."}, status=status.HTTP_200_OK)
+
+
+from django.db import transaction
+from rest_framework import generics, status
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.response import Response
+
+from ..models import Role, ShopProfile
+from ..permissions import IsOwner, RequireReLoginEvery4Days
+from ..serializers import ShopProfileSerializer
+
+
+class MyShopAPIView(generics.RetrieveUpdateAPIView):
+    """
+    Joriy owner'ning do'kon profilini olish (GET) va yangilash (PUT/PATCH).
+    """
+
+    serializer_class = ShopProfileSerializer
+    permission_classes = [IsOwner, RequireReLoginEvery4Days]
+
+    def get_object(self):
+        shop = (
+            ShopProfile.objects.select_related('owner')    # User modelidagim malumotlarni olish mumkin
+            .prefetch_related('employees')                 # ushhbu dokonga biriktirilgan xodimlar
+            .filter(owner=self.request.user)               # useri hozirgi sorov yub. userga tegisgli dokonlar
+            .first()                                       # 1-sini oladi
+        )
+        if not shop:
+            self.permission_denied(
+                self.request,
+                message="Sizda hali do'kon profili yaratilmagan. Avval /api/auth/api/shop/create/ orqali yarating.",
+            )
+        return shop
+
+
+class ShopCreateAPIView(generics.CreateAPIView):
+    """
+    Yangi do'kon profili yaratish (faqat owner uchun).
+    """
+
+    serializer_class = ShopProfileSerializer
+    permission_classes = [IsOwner, RequireReLoginEvery4Days]
+
+    def perform_create(self, serializer):
+        if self.request.user.role != Role.OWNER:
+            raise PermissionDenied("Faqat do'kon egasi do'kon yarata oladi.")
+        with transaction.atomic():
+            serializer.save(owner=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)

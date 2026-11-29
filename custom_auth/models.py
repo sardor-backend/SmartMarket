@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.conf import settings
 
 
 class Role(models.TextChoices):
@@ -79,25 +80,23 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class ShopProfile(models.Model):
-    """
-    Do'kon ma'lumotlari va unga biriktirilgan xodimlar.
-    """
-
     owner = models.ForeignKey(
-        User,
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='owned_shops',
         verbose_name="Do'kon egasi",
     )
-    name = models.CharField(max_length=100, verbose_name="Do'kon nomi")
-    shop_address = models.CharField(max_length=255, blank=True, default='', verbose_name="Manzil")
     employees = models.ManyToManyField(
-        User,
-        related_name='working_shops',
+        settings.AUTH_USER_MODEL,
         blank=True,
+        related_name='working_shops',
         verbose_name="Xodimlar",
     )
+    name = models.CharField(max_length=120, verbose_name="Do'kon nomi")
+    shop_address = models.CharField(max_length=255, blank=True, verbose_name="Do'kon manzili")
+    is_active = models.BooleanField(default=True, verbose_name="Faolligi")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = "Do'kon profili"
@@ -105,4 +104,4 @@ class ShopProfile(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return self.name
+        return f"{self.name} ({self.owner.username})"

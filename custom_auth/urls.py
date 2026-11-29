@@ -19,5 +19,7 @@ urlpatterns = [
     path('api/token/refresh/', TokenRefreshView.as_view(), name='api_token_refresh'),  # muddati tugagan acces tokenni refresh toke orqali token berish
     path('api/logout/', views.LogoutAPIView.as_view(), name='api_logout'),             # yuborilgan tokenni qora royxatga qoshadi
     path('api/me/', views.MeAPIView.as_view(), name='api_me'),                         # userning uzining malumotlarini olish
-    path('api/users/', views.ShopEmployeesAPIView.as_view(), name='api_users'),             # ownerning do'konia tegishli xodimlar royxati
+    path('api/users/', views.ShopEmployeesAPIView.as_view(), name='api_users'),        # ownerning do'konia tegishli xodimlar royxati
+    path('api/shop/', views.MyShopAPIView.as_view(), name='api_my_shop'),              # ownerning dokonini olish
+    path('api/shop/create/', views.ShopCreateAPIView.as_view(), name='api_shop_create'),  # dokon yaratish owner uchun
 ]

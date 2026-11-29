@@ -100,3 +100,29 @@ class OwnerRegisterSerializer(serializers.ModelSerializer):
             role=Role.OWNER,
             **validated_data,
         )
+
+
+class ShopProfileSerializer(serializers.ModelSerializer):
+    owner_username = serializers.CharField(source='owner.username', read_only=True)
+    employees_count = serializers.IntegerField(source='employees.count', read_only=True)
+
+    class Meta:
+        model = ShopProfile
+        fields = [
+            'id',
+            'name',
+            'shop_address',
+            'owner',
+            'owner_username',
+            'employees_count',
+            'is_active',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = ['id', 'owner', 'owner_username', 'employees_count', 'created_at', 'updated_at']
+
+    def validate_name(self, value):
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("Do'kon nomi bo'sh bo'lishi mumkin emas.")
+        return cleaned
