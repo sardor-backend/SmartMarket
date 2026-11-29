@@ -1,0 +1,437 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}SmartMarket — Aqlli POS va Do'kon Boshqaruv Tizimi{% endblock %}
+
+{% block extrastyle %}
+<style>
+    :root {
+      --bg: #080b18;
+      --bg-soft: #0d1225;
+      --surface: rgba(18, 25, 48, .78);
+      --surface-2: #111a33;
+      --border: rgba(148, 163, 220, .16);
+      --purple: #8b5cf6;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --muted: #a7b2cc;
+      --white: #f8faff;
+      --gradient: linear-gradient(115deg, #8b5cf6 0%, #477bff 48%, #22d3ee 100%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0;
+      color: var(--white);
+      background:
+        radial-gradient(ellipse at 15% 8%, rgba(91, 65, 190, .18), transparent 34%),
+        radial-gradient(ellipse at 88% 28%, rgba(0, 180, 220, .12), transparent 30%),
+        var(--bg);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; }
+    .text-muted-custom { color: var(--muted) !important; }
+    .section-space { padding: 105px 0; }
+    .section-kicker {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 8px 15px; border: 1px solid rgba(34,211,238,.35);
+      border-radius: 999px; color: #67e8f9; background: rgba(34,211,238,.07);
+      font-size: .76rem; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase;
+    }
+    .gradient-text {
+      background: linear-gradient(100deg, #fff 8%, #c4b5fd 48%, #67e8f9 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .section-title { font-weight: 800; letter-spacing: -1.5px; line-height: 1.12; }
+    .section-lead { max-width: 650px; color: var(--muted); line-height: 1.85; }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(8, 11, 24, .78);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      transition: .3s ease;
+    }
+    .navbar-brand { color: #fff !important; font-weight: 800; letter-spacing: -.7px; }
+    .brand-icon {
+      display: inline-grid; place-items: center; width: 38px; height: 38px;
+      margin-right: 9px; border-radius: 12px; color: white;
+      background: var(--gradient); box-shadow: 0 0 24px rgba(99,102,241,.35);
+    }
+    .navbar .nav-link {
+      color: #c8d1e8 !important; font-size: .9rem; font-weight: 600;
+      transition: color .2s ease;
+    }
+    .navbar .nav-link:hover, .navbar .nav-link:focus { color: var(--cyan) !important; }
+    .navbar-toggler { box-shadow: none !important; }
+
+    /* Buttons */
+    .btn-neon {
+      position: relative; isolation: isolate; overflow: hidden;
+      border: 0; border-radius: 999px; color: white !important;
+      background: var(--gradient); font-weight: 800;
+      box-shadow: 0 9px 30px rgba(91, 92, 246, .27);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .btn-neon::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.25), transparent 75%);
+      transform: translateX(-120%); transition: transform .65s ease;
+    }
+    .btn-neon:hover { transform: translateY(-3px); box-shadow: 0 13px 36px rgba(34,211,238,.28); }
+    .btn-neon:hover::before { transform: translateX(120%); }
+    .btn-outline-glow {
+      border: 1px solid rgba(190, 205, 255, .45); color: white;
+      border-radius: 999px; font-weight: 700; transition: .25s ease;
+    }
+    .btn-outline-glow:hover { color: white; border-color: var(--cyan); background: rgba(34,211,238,.08); transform: translateY(-2px); }
+
+    /* Hero */
+    .hero { position: relative; min-height: 760px; display: flex; align-items: center; padding: 145px 0 95px; }
+    .hero::before {
+      content: ""; position: absolute; width: 560px; height: 560px; top: 35px; right: -150px;
+      background: rgba(91, 92, 246, .17); filter: blur(110px); border-radius: 50%; pointer-events: none;
+    }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero h1 { font-size: clamp(2.7rem, 5.5vw, 5rem); font-weight: 800; letter-spacing: -3px; line-height: 1.04; }
+    .hero-description { max-width: 590px; color: #b5c0d9; font-size: 1.08rem; line-height: 1.9; }
+    .hero-proof { display: flex; align-items: center; gap: 13px; color: #cbd5e1; font-size: .86rem; }
+    .proof-avatars { display: flex; padding-left: 5px; }
+    .proof-avatars span {
+      width: 34px; height: 34px; display: grid; place-items: center; margin-left: -5px;
+      border: 2px solid var(--bg); border-radius: 50%; background: #25365e; font-size: .85rem;
+    }
+    .dashboard-wrap { position: relative; z-index: 1; perspective: 1100px; }
+    .dashboard-card {
+      position: relative; padding: 22px; border: 1px solid rgba(125,150,255,.34);
+      border-radius: 25px; background: linear-gradient(145deg, rgba(25,39,78,.94), rgba(12,18,39,.96));
+      box-shadow: 0 25px 80px rgba(0,0,0,.42), 0 0 55px rgba(79,70,229,.18);
+      transform: rotateY(-7deg) rotateX(3deg); transition: transform .5s ease;
+    }
+    .dashboard-card:hover { transform: rotateY(0) rotateX(0) translateY(-5px); }
+    .dash-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .dash-logo { font-weight: 800; }
+    .live-dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px #34d399; margin-right: 6px; }
+    .metric {
+      height: 100%; padding: 17px; border: 1px solid var(--border); border-radius: 17px;
+      background: rgba(6,12,29,.62);
+    }
+    .metric-label { color: #9eaccb; font-size: .78rem; }
+    .metric-value { font-size: clamp(1.1rem, 2vw, 1.65rem); font-weight: 800; letter-spacing: -.7px; }
+    .metric-icon {
+      width: 39px; height: 39px; display: grid; place-items: center;
+      border-radius: 12px; color: #8be9f7; background: rgba(34,211,238,.12);
+    }
+    .chart {
+      display: flex; align-items: end; gap: 9px; height: 105px; padding: 12px 4px 0;
+      border-bottom: 1px solid rgba(148,163,184,.2);
+    }
+    .chart span {
+      flex: 1; min-width: 8px; border-radius: 7px 7px 2px 2px;
+      background: linear-gradient(180deg, #22d3ee, #635bfa); opacity: .9;
+      animation: grow .9s ease both; transform-origin: bottom;
+    }
+    @keyframes grow { from { transform: scaleY(.08); } to { transform: scaleY(1); } }
+    .floating-chip {
+      position: absolute; padding: 12px 15px; border: 1px solid rgba(34,211,238,.3);
+      border-radius: 15px; color: #e7fbff; background: rgba(10,20,43,.9);
+      box-shadow: 0 12px 35px rgba(0,0,0,.3); font-size: .82rem; font-weight: 700;
+      animation: float 4s ease-in-out infinite;
+    }
+    .chip-one { top: -24px; right: -15px; }
+    .chip-two { bottom: -22px; left: -25px; animation-delay: -2s; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    /* Cards */
+    .glass-card {
+      height: 100%; padding: 30px; border: 1px solid var(--border); border-radius: 22px;
+      background: linear-gradient(145deg, rgba(21,29,55,.88), rgba(12,17,35,.88));
+      transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-8px); border-color: rgba(34,211,238,.55);
+      box-shadow: 0 20px 45px rgba(0,0,0,.24), 0 0 28px rgba(99,102,241,.1);
+    }
+    .feature-icon {
+      width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 22px;
+      border-radius: 17px; color: #7eeeff; font-size: 1.45rem;
+      background: linear-gradient(135deg, rgba(139,92,246,.22), rgba(34,211,238,.12));
+      border: 1px solid rgba(34,211,238,.2);
+    }
+    .glass-card h3, .glass-card h4 { font-weight: 800; letter-spacing: -.5px; }
+    .glass-card p { color: var(--muted); line-height: 1.8; margin-bottom: 0; }
+
+    /* Modules */
+    .module-item {
+      overflow: hidden; margin-bottom: 13px; border: 1px solid var(--border);
+      border-radius: 17px; background: rgba(17,26,51,.8);
+    }
+    .module-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      gap: 15px; padding: 20px 22px; border: 0; color: white; text-align: left;
+      background: transparent; font-weight: 800;
+    }
+    .module-btn:hover, .module-btn[aria-expanded="true"] { color: #67e8f9; }
+    .module-btn .fa-chevron-down { transition: transform .25s ease; }
+    .module-btn[aria-expanded="true"] .fa-chevron-down { transform: rotate(180deg); }
+    .module-content { padding: 0 22px 20px 58px; color: var(--muted); line-height: 1.8; font-size: .92rem; }
+    .module-number { color: #a78bfa; margin-right: 8px; }
+    .module-symbol { color: var(--cyan); margin-right: 12px; }
+
+    /* Why / CTA */
+    .why-panel {
+      position: relative; overflow: hidden; padding: 65px 35px; text-align: center;
+      border: 1px solid rgba(111,130,255,.35); border-radius: 28px;
+      background: radial-gradient(ellipse at 10% 100%, rgba(139,92,246,.2), transparent 40%),
+                  radial-gradient(ellipse at 90% 0%, rgba(34,211,238,.16), transparent 42%),
+                  linear-gradient(135deg, #141b3a, #0d142b);
+    }
+    .why-panel::after {
+      content: ""; position: absolute; width: 280px; height: 280px; right: -130px; bottom: -170px;
+      border-radius: 50%; border: 1px solid rgba(34,211,238,.25); box-shadow: 0 0 0 25px rgba(34,211,238,.025), 0 0 0 55px rgba(34,211,238,.02);
+    }
+    .benefit {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      color: #dce8ff; font-size: .88rem; font-weight: 700;
+    }
+    .benefit i { color: var(--cyan); font-size: 1.2rem; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); background: rgba(5,8,18,.55); }
+    .social-link {
+      width: 38px; height: 38px; display: inline-grid; place-items: center; margin-left: 7px;
+      border: 1px solid var(--border); border-radius: 50%; color: #b8c7e6; transition: .2s ease;
+    }
+    .social-link:hover { color: var(--cyan); border-color: var(--cyan); transform: translateY(-3px); }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media (max-width: 991.98px) {
+      .hero { min-height: auto; padding-top: 130px; }
+      .dashboard-card { transform: none; }
+      .chip-one { right: 0; }
+    }
+    @media (max-width: 575.98px) {
+      .section-space { padding: 75px 0; }
+      .hero h1 { letter-spacing: -1.8px; }
+      .glass-card { padding: 24px; }
+      .why-panel { padding: 48px 22px; }
+      .module-btn { padding: 17px; font-size: .9rem; }
+      .module-content { padding: 0 17px 18px 45px; }
+      .floating-chip { font-size: .72rem; }
+      .chip-two { left: -5px; }
+    }
+</style>
+{% endblock %}
+
+{% block extrahead %}
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+  <!-- HERO -->
+  <header class="hero" id="about">
+    <div class="container">
+      <div class="row align-items-center gy-5">
+        <div class="col-lg-6 hero-copy">
+          <span class="section-kicker mb-4"><i class="fa-solid fa-wand-magic-sparkles"></i> Biznesingizni avtomatlashtiring</span>
+          <h1 class="mb-4">Do'koningizni <span class="gradient-text">aqlli boshqaring.</span></h1>
+          <p class="hero-description mb-4">
+            Savdo, ombor, xodimlar va hisobotlar — hammasi bitta qulay platformada.
+            SmartMarket bilan kundalik ishlarni soddalashtiring va biznesingizni
+            raqamlar asosida boshqaring.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <a href="{% url 'custom_auth:login' %}" class="btn btn-neon btn-lg px-4 py-3">
+              Tizimga kirish <i class="fa-solid fa-arrow-right ms-2"></i>
+            </a>
+            <a href="{% url 'dashboard:help_page' %}" class="btn btn-outline-glow btn-lg px-4 py-3">
+              Qanday ishlaydi? <i class="fa-solid fa-circle-play ms-2"></i>
+            </a>
+          </div>
+          <div class="hero-proof">
+            <div class="proof-avatars"></div>
+            <div><strong class="d-block text-white">Biznesingiz uchun yagona markaz</strong><span class="text-muted-custom">Tezkor. Tushunarli. Nazorat ostida.</span></div>
+          </div>
+        </div>
+
+        <!-- Dashboard preview -->
+        <div class="col-lg-6">
+          <div class="dashboard-wrap px-2 px-md-3">
+            <div class="floating-chip chip-one"><i class="fa-solid fa-arrow-trend-up text-success me-2"></i>Savdolar nazoratda</div>
+            <div class="dashboard-card">
+              <div class="dash-top">
+                <div class="dash-logo"><i class="fa-solid fa-bag-shopping text-info me-2"></i>SmartMarket <span class="text-muted-custom fw-normal">/ Dashboard</span></div>
+                <small><span class="live-dot"></span>Jonli ko'rinish</small>
+              </div>
+              <div class="row g-3 mt-1">
+                <div class="col-7">
+                  <div class="metric">
+                    <div class="metric-label mb-2">Bugungi savdo</div>
+                    <div class="metric-value gradient-text">12,450,000</div>
+                    <small class="text-muted-custom">so'm</small>
+                    <div class="text-success small mt-2"><i class="fa-solid fa-arrow-trend-up me-1"></i>O'sish ko'rsatkichi</div>
+                  </div>
+                </div>
+                <div class="col-5">
+                  <div class="metric mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><span class="metric-icon"><i class="fa-solid fa-cart-shopping"></i></span><i class="fa-solid fa-ellipsis text-muted"></i></div>
+                    <div class="metric-value">1,248</div><div class="metric-label">Sotuvlar</div>
+                  </div>
+                  <div class="metric">
+                    <div class="d-flex justify-content-between align-items-center mb-2"><span class="metric-icon"><i class="fa-solid fa-box"></i></span><i class="fa-solid fa-ellipsis text-muted"></i></div>
+                    <div class="metric-value">3,520</div><div class="metric-label">Mahsulotlar</div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="metric">
+                    <div class="d-flex justify-content-between align-items-center"><span class="metric-label">Savdo dinamikasi</span><span class="text-info small">Haftalik ko'rinish</span></div>
+                    <div class="chart" aria-label="Savdo dinamikasining namunaviy diagrammasi">
+                      <span style="height:35%"></span><span style="height:54%"></span><span style="height:43%"></span><span style="height:72%"></span><span style="height:61%"></span><span style="height:88%"></span><span style="height:76%"></span><span style="height:100%"></span><span style="height:84%"></span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mt-2"><span>Dush</span><span>Sesh</span><span>Chor</span><span>Pay</span><span>Jum</span><span>Shan</span><span>Yak</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="floating-chip chip-two"><i class="fa-solid fa-shield-halved text-info me-2"></i>Rollar bo'yicha xavfsiz kirish</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BUSINESS TYPES -->
+  <section id="for-whom" class="section-space">
+    <div class="container">
+      <div class="text-center mb-5 reveal">
+        <span class="section-kicker"> <i class="fa-solid fa-store"></i> Kimlar uchun?</span>
+        <h2 class="section-title display-5 mt-3">Har xil biznesga <span class="gradient-text">bitta yechim.</span></h2>
+        <p class="section-lead mx-auto mt-3">Kichik do'kondan tortib bir nechta savdo nuqtasiga ega biznesgacha — jarayonlaringizni bir joydan boshqaring.</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4 reveal">
+          <article class="glass-card">
+            <div class="feature-icon"><i class="fa-solid fa-shop"></i></div>
+            <h4 class="mb-3">Chakana va kichik do'konlar</h4>
+            <p>Minimarket, kiyim-kechak, maishiy texnika va oziq-ovqat do'konlari uchun tezkor kassa, mahsulot va ombor hisobi.</p>
+          </article>
+        </div>
+        <div class="col-md-4 reveal">
+          <article class="glass-card">
+            <div class="feature-icon"><i class="fa-solid fa-network-wired"></i></div>
+            <h4 class="mb-3">Tarmoqli bizneslar</h4>
+            <p>Bir nechta savdo nuqtasini yagona boshqaruv paneli orqali kuzatish va markazlashtirilgan nazoratni yo'lga qo'yish.</p>
+          </article>
+        </div>
+        <div class="col-md-4 reveal">
+          <article class="glass-card">
+            <div class="feature-icon"><i class="fa-solid fa-cash-register"></i></div>
+            <h4 class="mb-3">Kassirlar va xodimlar</h4>
+            <p>Sodda POS interfeysi, tezkor savdo jarayoni va smena bo'yicha tushunarli hisobotlar bilan ishlash.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULES -->
+  <section id="modules" class="section-space pt-0">
+    <div class="container">
+      <div class="row align-items-center gy-5">
+        <div class="col-lg-5 reveal">
+          <span class="section-kicker"><i class="fa-solid fa-cubes"></i> Barcha vositalar bir joyda</span>
+          <h2 class="section-title display-5 mt-3 mb-4">Biznesingiz uchun <span class="gradient-text">aqlli imkoniyatlar.</span></h2>
+          <p class="section-lead mb-4">SmartMarket shunchaki kassa dasturi emas. U savdo jarayonlarini tartibga solish, ma'lumotlarni kuzatish va kundalik boshqaruvni yengillashtirishga yordam beradi.</p>
+          <a href="{% url 'dashboard:help_page' %}" class="btn btn-outline-glow px-4 py-3">Qo'llanmani ko'rish <i class="fa-solid fa-arrow-right ms-2"></i></a>
+        </div>
+        <div class="col-lg-7 reveal">
+          <div class="module-item">
+            <button class="module-btn" type="button" data-bs-toggle="collapse" data-bs-target="#moduleOne" aria-expanded="true" aria-controls="moduleOne">
+              <span><i class="fa-solid fa-shield-halved module-symbol"></i><span class="module-number">01 /</span>Telegram orqali xavfsiz kirish</span><i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="collapse show" id="moduleOne"><div class="module-content">Telegram bot orqali bir martalik OTP va Telegram ID tekshiruvi yordamida foydalanuvchilar uchun qulay autentifikatsiya jarayoni.</div></div>
+          </div>
+          <div class="module-item">
+            <button class="module-btn collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#moduleTwo" aria-expanded="false" aria-controls="moduleTwo">
+              <span><i class="fa-solid fa-boxes-stacked module-symbol"></i><span class="module-number">02 /</span>Mahsulot va kategoriyalar</span><i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="collapse" id="moduleTwo"><div class="module-content">Shtrix-kod, o'lchov birligi (kg, dona, litr), narx va kategoriyalar bo'yicha mahsulot katalogini yuritish hamda inventarizatsiya.</div></div>
+          </div>
+          <div class="module-item">
+            <button class="module-btn collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#moduleThree" aria-expanded="false" aria-controls="moduleThree">
+              <span><i class="fa-solid fa-chart-pie module-symbol"></i><span class="module-number">03 /</span>Savdo va mahsulotlar tahlili</span><i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="collapse" id="moduleThree"><div class="module-content">Qaysi mahsulot ko'p sotilayotgani, tushum va daromad ko'rsatkichlarini statistik ma'lumotlar orqali kuzatish.</div></div>
+          </div>
+          <div class="module-item">
+            <button class="module-btn collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#moduleFour" aria-expanded="false" aria-controls="moduleFour">
+              <span><i class="fa-solid fa-user-shield module-symbol"></i><span class="module-number">04 /</span>Owner va Cashier rollari</span><i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="collapse" id="moduleFour"><div class="module-content">Do'kon egasi boshqaruv va sozlamalarga, kassir esa o'ziga berilgan savdo hamda smena vazifalariga mos ruxsatlar bilan ishlaydi.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section id="why-us" class="section-space pt-0">
+    <div class="container">
+      <div class="why-panel reveal">
+        <span class="section-kicker mb-3"><i class="fa-solid fa-bolt"></i> SmartMarket afzalliklari</span>
+        <h2 class="section-title display-5 mb-3">Vaqtingizni tejang. <span class="gradient-text">Biznesingizni rivojlantiring.</span></h2>
+        <p class="section-lead mx-auto mb-5">Ortiqcha qog'ozbozlik va chalkash hisob-kitoblarga kamroq vaqt ajrating. Muhim jarayonlarni yagona tizimda kuzatib boring.</p>
+        <div class="row g-4 mb-5">
+          <div class="col-6 col-md-3"><div class="benefit"><i class="fa-solid fa-gauge-high"></i> Tezkor ishlash</div></div>
+          <div class="col-6 col-md-3"><div class="benefit"><i class="fa-solid fa-lock"></i> Xavfsiz kirish</div></div>
+          <div class="col-6 col-md-3"><div class="benefit"><i class="fa-solid fa-chart-line"></i> Aniq tahlil</div></div>
+          <div class="col-6 col-md-3"><div class="benefit"><i class="fa-solid fa-layer-group"></i> Yagona boshqaruv</div></div>
+        </div>
+        <a href="{% url 'custom_auth:login' %}" class="btn btn-neon btn-lg px-5 py-3">Hoziroq boshlash <i class="fa-solid fa-rocket ms-2"></i></a>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}
+
+{% block extrajs %}
+  <script>
+    // Elementlar ekranga kirganda yumshoq paydo bo'ladi.
+    const revealItems = document.querySelectorAll(".reveal");
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      revealItems.forEach(item => observer.observe(item));
+    } else {
+      revealItems.forEach(item => item.classList.add("visible"));
+    }
+
+    // Mobil menyudan bo'lim tanlanganda menyuni yopish.
+    document.querySelectorAll("#navbarNav .nav-link").forEach(link => {
+      link.addEventListener("click", () => {
+        const menu = document.getElementById("navbarNav");
+        if (menu.classList.contains("show")) {
+          bootstrap.Collapse.getOrCreateInstance(menu).hide();
+        }
+      });
+    });
+  </script>
+{% endblock %}

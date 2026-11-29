@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}Xodim Qo'shish{% endblock %}
+
+{% block content_title %}➕ Yangi Xodim (Manager / Kassir) Qo'shish{% endblock %}
+
+{% block content %}
+<div class="col-md-8 mx-auto">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                {{ form.username }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">F.I.O</label>
+                {{ form.full_name }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Roli (Vazifasi)</label>
+                {{ form.role }}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Parol</label>
+                {{ form.password }}
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 py-2 rounded-pill fw-bold">Xodimni Saqlash</button>
+        </form>
+
+        {% if form.errors %}
+            <div class="alert alert-danger rounded-3 mt-3 mb-0">
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        <p class="mb-0"><strong>{{ field|title }}:</strong> {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

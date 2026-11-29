@@ -1,6 +1,5 @@
-from datetime import datetime, timedelta
-
-from django.utils import timezone
+from datetime import datetime, timedelta, timezone as dt_timezone
+from django.utils import timezone as dj_timezone
 from rest_framework.permissions import BasePermission
 
 from .models import Role
@@ -46,12 +45,12 @@ class RequireReLoginEvery4Days(BasePermission):
         if not request.user or not request.user.is_authenticated:
             return False
 
-        now = timezone.now()
+        now = dj_timezone.now()
 
         if hasattr(request, 'auth') and request.auth:
             payload = getattr(request.auth, 'payload', None)
             if isinstance(payload, dict) and 'iat' in payload:
-                issued_at = datetime.fromtimestamp(payload['iat'], tz=timezone.utc)
+                issued_at = datetime.fromtimestamp(payload['iat'], tz=dt_timezone.utc)
                 if now - issued_at > timedelta(days=4):
                     return False
 

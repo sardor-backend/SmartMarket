@@ -72,7 +72,7 @@ def profile_settings(request):
 
     return render(
         request,
-        'custom_auth/profile.html',
+        'custom_auth/owner_settings.html',
         {'user_form': user_form, 'shop_form': shop_form, 'shop': shop},
     )
 
