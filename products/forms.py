@@ -10,11 +10,11 @@ class CategoryForm(forms.ModelForm):
         fields = ['name', 'parent']
         widgets = {
             'name': forms.TextInput(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'placeholder': "Kategoriya nomini kiriting...",
             }),
             'parent': forms.Select(attrs={
-                'class': 'form-select bg-dark text-white border-secondary',
+                'class': 'form-select',
             }),
         }
         labels = {
@@ -28,7 +28,7 @@ class CategoryForm(forms.ModelForm):
         self.fields['parent'].required = False
 
         if self.shop is not None:
-            parent_qs = Category.objects.filter(shop=self.shop, is_active=True)
+            parent_qs = Category.objects.filter(shop=self.shop, is_active=True).order_by('name')
             if self.instance and self.instance.pk:
                 parent_qs = parent_qs.exclude(pk=self.instance.pk)
             self.fields['parent'].queryset = parent_qs
@@ -49,6 +49,28 @@ class CategoryForm(forms.ModelForm):
 
         return name
 
+    def clean_parent(self):
+        parent = self.cleaned_data.get('parent')
+        if parent is None:
+            return None
+
+        if self.shop is not None and parent.shop_id != self.shop.id:
+            raise forms.ValidationError("Ota kategoriya boshqa do'konga tegishli.")
+
+        if self.instance and self.instance.pk:
+            if parent.pk == self.instance.pk:
+                raise forms.ValidationError("Kategoriya o'ziga ota kategoriya bo'la olmaydi.")
+
+            visited = {self.instance.pk}
+            current = parent
+            while current is not None:
+                if current.pk in visited:
+                    raise forms.ValidationError("Kategoriyalar o'rtasida aylanma bog'lanish mumkin emas.")
+                visited.add(current.pk)
+                current = current.parent
+
+        return parent
+
 
 class ProductForm(forms.ModelForm):
     class Meta:
@@ -66,46 +88,46 @@ class ProductForm(forms.ModelForm):
         ]
         widgets = {
             'title': forms.TextInput(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'placeholder': "Mahsulot nomi...",
             }),
             'category': forms.Select(attrs={
-                'class': 'form-select bg-dark text-white border-secondary',
+                'class': 'form-select',
             }),
             'price': forms.NumberInput(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'placeholder': "Sotuv narxi (so'm)",
                 'step': '0.01',
                 'min': '0',
             }),
             'cost_price': forms.NumberInput(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'placeholder': "Tan narxi (so'm)",
                 'step': '0.01',
                 'min': '0',
             }),
             'stock': forms.NumberInput(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'placeholder': "Ombordagi miqdori",
                 'step': '0.001',
                 'min': '0',
             }),
             'unit': forms.Select(attrs={
-                'class': 'form-select bg-dark text-white border-secondary',
+                'class': 'form-select',
             }),
             'min_stock': forms.NumberInput(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'placeholder': "Minimal qoldiq",
                 'step': '0.001',
                 'min': '0',
             }),
             'description': forms.Textarea(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'placeholder': "Mahsulot haqida qo'shimcha ma'lumot",
                 'rows': 3,
             }),
             'image': forms.FileInput(attrs={
-                'class': 'form-control bg-dark text-white border-secondary',
+                'class': 'form-control',
                 'accept': 'image/*',
             }),
         }
@@ -122,12 +144,15 @@ class ProductForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        shop: ShopProfile | None = kwargs.pop('shop', None)
+        self.shop: ShopProfile | None = kwargs.pop('shop', None)
         super().__init__(*args, **kwargs)
         self.fields['category'].required = False
 
-        if shop is not None:
-            self.fields['category'].queryset = Category.objects.filter(shop=shop, is_active=True)
+        if self.shop is not None:
+            self.fields['category'].queryset = Category.objects.filter(
+                shop=self.shop,
+                is_active=True,
+            ).order_by('name')
         else:
             self.fields['category'].queryset = Category.objects.none()
 
@@ -136,6 +161,12 @@ class ProductForm(forms.ModelForm):
         if not title:
             raise forms.ValidationError("Mahsulot nomi bo'sh bo'lishi mumkin emas.")
         return title
+
+    def clean_category(self):
+        category = self.cleaned_data.get('category')
+        if category is not None and self.shop is not None and category.shop_id != self.shop.id:
+            raise forms.ValidationError("Tanlangan kategoriya boshqa do'konga tegishli.")
+        return category
 
     def _clean_non_negative(self, field_name, label):
         value = self.cleaned_data.get(field_name)

@@ -54,6 +54,18 @@ class CategorySerializer(serializers.ModelSerializer):
                     {"parent": "Ota kategoriya boshqa do'konga tegishli."}
                 )
 
+            # Aylanma bog'lanish (cycle) tekshiruvi
+            if self.instance:
+                visited = {self.instance.pk}
+                current = parent
+                while current is not None:
+                    if current.pk in visited:
+                        raise serializers.ValidationError(
+                            {"parent": "Kategoriyalar o'rtasida aylanma bog'lanish bo'lishi mumkin emas."}
+                        )
+                    visited.add(current.pk)
+                    current = current.parent
+
         return attrs
 
 

@@ -1,16 +1,15 @@
 from django.db import transaction
-from rest_framework import generics, status
+from rest_framework import generics, permissions
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
 
 from custom_auth.models import Role, ShopProfile
-from custom_auth.permissions import IsOwner, RequireReLoginEvery4Days
+from custom_auth.permissions import RequireReLoginEvery4Days
 from ..models import Category, Product
 from ..serializers import CategorySerializer, ProductSerializer
 
-
 def get_shop_for_user(user):
+    """Foydalanuvchi (Owner yoki Xodim) tegishli bo'lgan do'konni aniqlaydi."""
     if not user or not user.is_authenticated:
         return None
     if user.role == Role.OWNER:
@@ -18,109 +17,129 @@ def get_shop_for_user(user):
     return ShopProfile.objects.filter(employees=user).order_by('id').first()
 
 
-class CategoryListCreateAPIView(generics.ListCreateAPIView):
-    serializer_class = CategorySerializer
+class CatalogPermission(permissions.BasePermission):
+    """Ko'rish hamma avtorizatsiyalangan foydalanuvchiga, yozish Owner/Manager ga, o'chirish Owner ga."""
 
-    def get_permissions(self):
-        if self.request.method == 'POST':
-            return [IsOwner(), RequireReLoginEvery4Days()]
-        return [IsAuthenticated(), RequireReLoginEvery4Days()]
+    def has_permission(self, request, view):
+        user = request.user
+        if not user or not user.is_authenticated:
+            return False
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        if request.method == 'DELETE':
+            return bool(user.is_superuser or user.role == Role.OWNER)
+        return bool(user.is_superuser or user.role in (Role.OWNER, Role.MANAGER))
 
-    def get_queryset(self):
-        shop = get_shop_for_user(self.request.user)
-        if not shop:
-            return Category.objects.none()
-        return (
-            Category.objects.select_related('shop', 'owner', 'parent')
-            .filter(shop=shop)
-            .order_by('name')
-        )
+
+class ShopContextMixin:
+    def get_shop(self):
+        if hasattr(self, '_shop'):
+            return self._shop
+
+        user = self.request.user
+        if not user.is_authenticated:
+            self._shop = None
+            return None
+
+        if user.is_superuser:
+            shops = ShopProfile.objects.order_by('id')
+        elif user.role == Role.OWNER:
+            shops = ShopProfile.objects.filter(owner=user).order_by('id')
+        else:
+            shops = ShopProfile.objects.filter(employees=user).order_by('id')
+
+        shop_id = self.request.query_params.get('shop_id') or self.request.headers.get('X-Shop-Id')
+        if shop_id:
+            if not str(shop_id).isdigit():
+                raise ValidationError({"shop_id": "Do'kon ID raqam bo'lishi kerak."})
+            shop = shops.filter(pk=int(shop_id)).first()
+            if not shop:
+                raise PermissionDenied("Sizda bu do'konga kirish huquqi yo'q.")
+        else:
+            shop = shops.first()
+
+        self._shop = shop
+        return shop
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        context['shop'] = get_shop_for_user(self.request.user)
+        context['shop'] = self.get_shop()
         return context
 
-    def perform_create(self, serializer):
-        shop = get_shop_for_user(self.request.user)
-        # agar userning bogliq dokoni bolmasa yaratishi so'raladi
+
+class CategoryListCreateAPIView(ShopContextMixin, generics.ListCreateAPIView):
+    serializer_class = CategorySerializer
+    permission_classes = [IsAuthenticated, RequireReLoginEvery4Days, CatalogPermission]
+
+    def get_queryset(self):
+        shop = self.get_shop()
         if not shop:
-            raise ValidationError("Avval do'kon profili yaratilishi kerak.")
+            return Category.objects.none()
+        return Category.objects.select_related('shop', 'owner', 'parent').filter(shop=shop).order_by('name')
+
+    def perform_create(self, serializer):
+        shop = self.get_shop()
+        if not shop:
+            raise ValidationError({"shop": "Avval do'kon profili yaratilishi kerak."})
         with transaction.atomic():
             serializer.save(shop=shop, owner=self.request.user)
 
 
-class CategoryDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+class CategoryDetailAPIView(ShopContextMixin, generics.RetrieveUpdateDestroyAPIView):
     serializer_class = CategorySerializer
-
-    def get_permissions(self):
-        if self.request.method in ('PUT', 'PATCH', 'DELETE'):
-            return [IsOwner(), RequireReLoginEvery4Days()]
-        return [IsAuthenticated(), RequireReLoginEvery4Days()]
+    permission_classes = [IsAuthenticated, RequireReLoginEvery4Days, CatalogPermission]
 
     def get_queryset(self):
-        shop = get_shop_for_user(self.request.user)
+        shop = self.get_shop()
         if not shop:
             return Category.objects.none()
         return Category.objects.select_related('shop', 'owner', 'parent').filter(shop=shop)
 
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context['shop'] = get_shop_for_user(self.request.user)
-        return context
 
-
-class ProductListCreateAPIView(generics.ListCreateAPIView):
+class ProductListCreateAPIView(ShopContextMixin, generics.ListCreateAPIView):
     serializer_class = ProductSerializer
-
-    def get_permissions(self):
-        if self.request.method == 'POST':
-            return [IsOwner(), RequireReLoginEvery4Days()]
-        return [IsAuthenticated(), RequireReLoginEvery4Days()]
+    permission_classes = [IsAuthenticated, RequireReLoginEvery4Days, CatalogPermission]
 
     def get_queryset(self):
-        shop = get_shop_for_user(self.request.user)
+        shop = self.get_shop()
         if not shop:
             return Product.objects.none()
-        # bu yerda mahsulotlardan dokona tegishlilarini owneri, categoriyasi, yaratilgan vaqti buyicha saralab olib beradi
-        qs = (
-            Product.objects.select_related('shop', 'owner', 'category')
-            .filter(shop=shop)
-            .order_by('-created_at')
-        )
+
+        qs = Product.objects.select_related('shop', 'owner', 'category').filter(shop=shop).order_by('-created_at')
         category_id = self.request.query_params.get('category')
         if category_id:
-            qs = qs.filter(category_id=category_id)
+            if not str(category_id).isdigit():
+                raise ValidationError({"category": "Kategoriya ID raqam bo'lishi kerak."})
+            qs = qs.filter(category_id=int(category_id))
         return qs
 
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context['shop'] = get_shop_for_user(self.request.user)
-        return context
-
     def perform_create(self, serializer):
-        shop = get_shop_for_user(self.request.user)
+        shop = self.get_shop()
         if not shop:
-            raise ValidationError("Avval do'kon profili yaratilishi kerak.")
+            raise ValidationError({"shop": "Avval do'kon profili yaratilishi kerak."})
+
+        category = serializer.validated_data.get('category')
+        if category and category.shop_id != shop.id:
+            raise ValidationError({"category": "Bu kategoriya boshqa do'konga tegishli."})
+
         with transaction.atomic():
             serializer.save(shop=shop, owner=self.request.user)
 
 
-class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+class ProductDetailAPIView(ShopContextMixin, generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ProductSerializer
-
-    def get_permissions(self):
-        if self.request.method in ('PUT', 'PATCH', 'DELETE'):
-            return [IsOwner(), RequireReLoginEvery4Days()]
-        return [IsAuthenticated(), RequireReLoginEvery4Days()]
+    permission_classes = [IsAuthenticated, RequireReLoginEvery4Days, CatalogPermission]
 
     def get_queryset(self):
-        shop = get_shop_for_user(self.request.user)
+        shop = self.get_shop()
         if not shop:
             return Product.objects.none()
         return Product.objects.select_related('shop', 'owner', 'category').filter(shop=shop)
 
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context['shop'] = get_shop_for_user(self.request.user)
-        return context
+    def perform_update(self, serializer):
+        shop = self.get_shop()
+        category = serializer.validated_data.get('category', serializer.instance.category)
+        if shop and category and category.shop_id != shop.id:
+            raise ValidationError({"category": "Bu kategoriya boshqa do'konga tegishli."})
+        with transaction.atomic():
+            serializer.save()

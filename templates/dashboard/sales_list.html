@@ -6,10 +6,7 @@
 {% block content_title %}{% trans "Barcha savdolar" %}{% endblock %}
 
 {% block breadcrumbs %}
-<ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{% url 'dashboard:dashboard_redirect' %}">{% trans 'Bosh sahifa' %}</a></li>
-    <li class="breadcrumb-item active">{% trans 'Savdolar' %}</li>
-</ol>
+
 {% endblock %}
 
 {% block content %}
@@ -41,10 +38,10 @@
                             <td>{{ forloop.counter0|add:page_obj.start_index|default:forloop.counter }}</td>
                             <td class="fw-bold">#{{ sale.id }}</td>
                             <td>{{ sale.cashier.username|default:sale.cashier|default:"Noma'lum" }}</td>
-                            <td class="text-success fw-bold">{{ sale.total_amount|default:sale.total_price|default:0|floatformat:0 }} so'm</td>
+                            <td class="text-success fw-bold">{{ sale.total_amount|floatformat:0 }} so'm</td>
                             <td class="text-muted">{{ sale.created_at|date:"Y-m-d H:i" }}</td>
                             <td class="text-end">
-                                <a href="{% url 'dashboard:sales_detail' sale.id %}" class="btn btn-sm btn-outline-info rounded-pill px-3">
+                                <a href="{% url 'sales:sales_detail' sale.id %}" class="btn btn-sm btn-outline-info rounded-pill px-3">
                                     <i class="fas fa-eye me-1"></i> Batafsil
                                 </a>
                             </td>
