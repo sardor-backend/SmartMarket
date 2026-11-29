@@ -1,0 +1,122 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+
+from custom_auth.models import Role
+from ..forms import CategoryForm, ProductForm
+from ..models import Category, Product
+from .api import get_shop_for_user
+
+
+def owner_only(user):
+    return bool(user and user.is_authenticated and user.is_active and user.role == Role.OWNER)
+
+
+@login_required
+def product_list_view(request):
+    shop = get_shop_for_user(request.user)
+    products = (
+        Product.objects.select_related('shop', 'owner', 'category')
+        .filter(shop=shop)
+        .order_by('-created_at')
+        if shop
+        else Product.objects.none()
+    )
+    return render(request, 'products/product_list.html', {'products': products, 'shop': shop})
+
+
+@login_required
+@user_passes_test(owner_only)
+def product_create_view(request):
+    shop = get_shop_for_user(request.user)
+    if not shop:
+        messages.warning(request, "Avval do'kon profilini yarating.")
+        return redirect('custom_auth:profile_settings')
+
+    if request.method == 'POST':
+        form = ProductForm(request.POST, request.FILES, shop=shop)
+        if form.is_valid():
+            with transaction.atomic():
+                product = form.save(commit=False)
+                product.shop = shop
+                product.owner = request.user
+                product.save()
+            messages.success(request, "Mahsulot qo'shildi.")
+            return redirect('products:product_list')
+        messages.error(request, "Formada xatolik bor.")
+    else:
+        form = ProductForm(shop=shop)
+
+    return render(request, 'products/product_form.html', {'form': form, 'shop': shop})
+
+
+@login_required
+@user_passes_test(owner_only)
+def product_update_view(request, pk):
+    shop = get_shop_for_user(request.user)
+    product = get_object_or_404(Product, pk=pk, shop=shop)
+
+    if request.method == 'POST':
+        form = ProductForm(request.POST, request.FILES, instance=product, shop=shop)
+        if form.is_valid():
+            with transaction.atomic():
+                form.save()
+            messages.success(request, "Mahsulot yangilandi.")
+            return redirect('products:product_list')
+        messages.error(request, "Formada xatolik bor.")
+    else:
+        form = ProductForm(instance=product, shop=shop)
+
+    return render(request, 'products/product_form.html', {'form': form, 'shop': shop, 'product': product})
+
+
+@login_required
+@user_passes_test(owner_only)
+def product_delete_view(request, pk):
+    if request.method != 'POST':
+        return redirect('products:product_list')
+
+    shop = get_shop_for_user(request.user)
+    product = get_object_or_404(Product, pk=pk, shop=shop)
+    product.delete()
+    messages.success(request, "Mahsulot o'chirildi.")
+    return redirect('products:product_list')
+
+
+@login_required
+def category_list_view(request):
+    shop = get_shop_for_user(request.user)
+    categories = (
+        Category.objects.select_related('shop', 'owner', 'parent')
+        .filter(shop=shop)
+        .order_by('name')
+        if shop
+        else Category.objects.none()
+    )
+    return render(request, 'products/category_list.html', {'categories': categories, 'shop': shop})
+
+
+@login_required
+@user_passes_test(owner_only)
+def category_create_view(request):
+    shop = get_shop_for_user(request.user)
+    if not shop:
+        messages.warning(request, "Avval do'kon profilini yarating.")
+        return redirect('custom_auth:profile_settings')
+
+    if request.method == 'POST':
+        form = CategoryForm(request.POST, shop=shop)
+        if form.is_valid():
+            with transaction.atomic():
+                category = form.save(commit=False)
+                category.shop = shop
+                category.owner = request.user
+                category.save()
+            messages.success(request, "Kategoriya qo'shildi.")
+            return redirect('products:category_list')
+        messages.error(request, "Formada xatolik bor.")
+    else:
+        form = CategoryForm(shop=shop)
+
+    return render(request, 'products/category_form.html', {'form': form, 'shop': shop})
