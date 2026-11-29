@@ -118,7 +118,7 @@
     {% if not is_popup %}
         <!-- [ Header Topbar ] start -->
         <header class="dh-header">
-            <div class="header-wrapper d-flex align-items-center justify-content-between px-3 py-2 w-100">
+            <div class="header-wrapper   justify-content-between px-3 py-2 w-100">
 
                 <!-- Chap tomondagi Logotip va Navigatsiya menyusi -->
                 <div class="d-flex align-items-center gap-3">
@@ -165,7 +165,7 @@
                             <div class="dropdown-menu dropdown-menu-end dh-h-dropdown p-3 shadow-lg rounded-4 border-secondary bg-dark" style="width: 300px;">
     <!-- Yuqori qism: Profil Ma'lumotlari -->
     <div class="d-flex align-items-center mb-3 pb-2 border-bottom border-secondary opacity-75">
-        {% if request.user.avatar %}
+        {% if request.user.avatar.url %}
             <img src="{{ request.user.avatar.url }}"
                  class="rounded-circle me-3 border border-2 border-primary shadow-sm"
                  width="45" height="45"
@@ -199,7 +199,9 @@
     </a>
 
     <div class="dropdown-item py-2 px-3 text-muted small d-flex align-items-center">
-        <i class="far fa-calendar-alt me-2 text-secondary"></i> Ro'yxatdan o'tgan: {{ request.user.date_joined|date:"d.m.Y" }}
+        <i class="far fa-calendar-alt me-2 text-secondary">
+        </i>
+        {{ request.user.date_joined|date:"d.m.Y" }}
     </div>
 
     <div class="dropdown-divider border-secondary opacity-50 my-2"></div>
