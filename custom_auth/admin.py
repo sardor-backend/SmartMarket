@@ -13,33 +13,67 @@ class UserAdmin(BaseUserAdmin):
         'username',
         'full_name',
         'role',
-        'avatar',
+        'avatar_preview',
         'owned_shops_link',
         'working_shops_link',
         'is_active',
         'is_staff',
         'date_joined',
     )
+    list_display_links = ('id', 'username')
     list_filter = ('role', 'is_active', 'is_staff', 'is_superuser')
     search_fields = ('username', 'full_name')
     ordering = ('-date_joined',)
     readonly_fields = ('date_joined', 'updated_at', 'last_login')
-    list_display_links = ['username']
-
+    actions = ('activate_users',)
 
     fieldsets = (
         (None, {'fields': ('username', 'password')}),
         ("Shaxsiy ma'lumotlar", {'fields': ('full_name', 'role', 'avatar')}),
-        ("Huquqlar", {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        (
+            "Huquqlar",
+            {
+                'fields': (
+                    'is_active',
+                    'is_staff',
+                    'is_superuser',
+                    'groups',
+                    'user_permissions',
+                )
+            },
+        ),
         ("Sanalar", {'fields': ('last_login', 'date_joined', 'updated_at')}),
     )
 
     add_fieldsets = (
-        (None, {
-            'classes': ('wide',),
-            'fields': ('username', 'full_name', 'role', 'password1', 'password2', 'is_active', 'is_staff'),
-        }),
+        (
+            None,
+            {
+                'classes': ('wide',),
+                'fields': (
+                    'username',
+                    'full_name',
+                    'role',
+                    'password1',
+                    'password2',
+                    'is_active',
+                    'is_staff',
+                ),
+            },
+        ),
     )
+
+    @admin.display(description="Avatar")
+    def avatar_preview(self, obj):
+        if not obj.avatar:
+            return "—"
+        return format_html(
+            '<a href="{0}" target="_blank" rel="noopener">'
+            '<img src="{0}" alt="{1}" width="32" height="32" '
+            'style="object-fit: cover; border-radius: 50%;" /></a>',
+            obj.avatar.url,
+            obj.username,
+        )
 
     @admin.display(description="Do'konlari (Owner)")
     def owned_shops_link(self, obj):
@@ -57,6 +91,11 @@ class UserAdmin(BaseUserAdmin):
         url = f"{reverse('admin:custom_auth_shopprofile_changelist')}?employees__id__exact={obj.pk}"
         return format_html('<a href="{}">{} ta do\'kon</a>', url, count)
 
+    @admin.action(description="Tanlangan foydalanuvchilarni faollashtirish (is_active=True)")
+    def activate_users(self, request, queryset):
+        updated = queryset.filter(is_active=False).update(is_active=True)
+        self.message_user(request, f"{updated} ta foydalanuvchi faollashtirildi.")
+
 
 @admin.register(ShopProfile)
 class ShopProfileAdmin(admin.ModelAdmin):
@@ -70,12 +109,15 @@ class ShopProfileAdmin(admin.ModelAdmin):
         'is_active',
         'created_at',
     )
+    list_display_links = ('id', 'name')
     list_filter = ('is_active', 'created_at', 'owner')
     search_fields = ('name', 'shop_address', 'owner__username', 'owner__full_name')
-    list_display_links = ['name']
     filter_horizontal = ('employees',)
     readonly_fields = ('created_at', 'updated_at')
     ordering = ('-created_at',)
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('owner')
 
     @admin.display(description="Egasi")
     def owner_link(self, obj):

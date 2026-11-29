@@ -1,18 +1,85 @@
+import logging
+
 from django.contrib import messages
-from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 
-from custom_auth.forms import EmployeeCreateForm, ShopProfileForm, UserLoginForm, UserProfileForm
+from custom_auth.forms import (
+    EmployeeCreateForm,
+    RegisterForm,
+    ShopProfileForm,
+    UserLoginForm,
+    UserProfileForm,
+)
 from custom_auth.models import Role, ShopProfile
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 def owner_only(user):
     return bool(user and user.is_authenticated and user.is_active and user.role == Role.OWNER)
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard:dashboard_redirect')
+
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                user = form.save(commit=False)
+                user.is_active = False
+                user.save()
+
+            logger.info(
+                "Yangi foydalanuvchi ro'yxatdan o'tdi (tasdiq kutmoqda): id=%s, username=%s, role=%s",
+                user.pk,
+                user.username,
+                user.role,
+            )
+            messages.info(
+                request,
+                "Arizangiz qabul qilindi. Loyiha egasi akkauntingizni faollashtirgach tizimga kira olasiz.",
+            )
+            return redirect('custom_auth:login')
+    else:
+        form = RegisterForm()
+
+    return render(request, 'custom_auth/register.html', {'form': form})
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard:dashboard_redirect')
+
+    if request.method == 'POST':
+        username = (request.POST.get('username') or '').strip()
+        password = request.POST.get('password') or ''
+
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            return redirect('dashboard:dashboard_redirect')
+
+        existing_user = User.objects.filter(username__iexact=username).first()
+        if existing_user and existing_user.check_password(password) and not existing_user.is_active:
+            logger.warning(
+                "Faollashtirilmagan akkaunt kirishga urindi: username=%s",
+                existing_user.username,
+            )
+            messages.warning(
+                request,
+                "Akkauntingiz hali faollashtirilmagan. Loyiha egasi tasdiqlashini kuting.",
+            )
+        else:
+            messages.error(request, "Username yoki parol noto'g'ri.")
+
+    return render(request, 'custom_auth/login.html')
 
 
 def user_login_view(request):
@@ -121,7 +188,6 @@ def employee_list_view(request):
 @login_required
 @user_passes_test(owner_only)
 def employee_toggle_status_view(request, employee_id):
-    # bu funksiya frontend da tugma ko'rinishida boshqariladi
     if request.method != 'POST':
         return redirect('custom_auth:employee_list')
 
@@ -147,12 +213,15 @@ def shop_delete_view(request, shop_id):
         shop.delete()
         messages.success(request, "Do'kon o'chirildi.")
     except ProtectedError:
-        messages.error(request, "❌ Bu do'konni o'chirib bo'lmaydi! Bu do\'konda mahsulotlar va sotuvlar tarixi mavjud!")
+        messages.error(
+            request,
+            "❌ Bu do'konni o'chirib bo'lmaydi! Bu do'konda mahsulotlar va sotuvlar tarixi mavjud!",
+        )
     return redirect('custom_auth:profile_settings')
 
 
 @login_required
-@user_passes_test(lambda u: u.is_active and u.role == Role.OWNER)
+@user_passes_test(owner_only)
 def employee_edit_view(request, user_id):
     employee = get_object_or_404(User, id=user_id)
     shop = ShopProfile.objects.filter(owner=request.user, employees=employee).first()
@@ -175,13 +244,13 @@ def employee_edit_view(request, user_id):
             messages.error(request, "Noto'g'ri rol tanlandi!")
             return render(request, 'dashboard/employee_edit.html', {'employee': employee, 'shop': shop})
 
-        if User.objects.filter(username=username).exclude(id=employee.id).exists():
+        if User.objects.filter(username__iexact=username).exclude(id=employee.id).exists():
             messages.error(request, "Bu username allaqachon band!")
             return render(request, 'dashboard/employee_edit.html', {'employee': employee, 'shop': shop})
 
         employee.username = username
         employee.role = role
-        employee.full_name = full_name or None
+        employee.full_name = full_name or ''
 
         if password:
             employee.set_password(password)
@@ -191,8 +260,6 @@ def employee_edit_view(request, user_id):
         return redirect('dashboard:employees_list')
 
     return render(request, 'dashboard/employee_edit.html', {'employee': employee, 'shop': shop})
-
-
 
 
 @login_required

@@ -7,6 +7,7 @@ app_name = 'custom_auth'
 
 urlpatterns = [
     path('login/', views.user_login_view, name='login'), # tizimga kiritadi
+    path('register/', views.register_view, name='register'), # royxatdan otkazadi
     path('logout/', views.logout_page, name='logout'),   # userning sessiyasini yopib  chiqarib yuboradi
     path('profile/', views.profile_settings, name='profile_settings'),  # profile sozlamalari
     path('employees/', views.employee_list_view, name='employee_list'), #  do'kon egalariga do'koniga tegishli xodimlar royxati

@@ -12,8 +12,8 @@ schema_view = get_schema_view(
         default_version='v1',
         description="SmartMarket POS va do'kon boshqaruv tizimi API hujjatlari",
     ),
-    public=False,
-    permission_classes=[permissions.IsAdminUser],
+    public=True,
+    permission_classes=[permissions.AllowAny],
 )
 
 
