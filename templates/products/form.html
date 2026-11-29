@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{% if product %}Mahsulotni tahrirlash{% else %}Mahsulot qo'shish{% endif %}{% endblock %}
+{% block content_title %}{% if product %}✏️ Mahsulotni tahrirlash{% else %}➕ Yangi Mahsulot{% endif %}{% endblock %}
+
+{% block content %}
+<div class="col-md-8 mx-auto">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark text-white">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold">Saqlash</button>
+                <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary rounded-pill px-4">Ro'yxatga qaytish</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

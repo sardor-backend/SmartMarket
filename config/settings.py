@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist', # jwt tokenlarni roxatga qoshish uchun logout qilganidan keyin ularni yaroqsiz qilish uchun
     # applar ro'yxati:
+    'dashboard',
     'custom_auth',
     'products',
     'sales',

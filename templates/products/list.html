@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Mahsulotlar{% endblock %}
+{% block content_title %}📦 Mahsulotlar va Ombor nazorati{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex justify-content-end gap-2">
+    <a href="{% url 'products:category_list' %}" class="btn btn-outline-info rounded-pill px-3 py-2 fw-semibold">
+        Kategoriyalar
+    </a>
+    <a href="{% url 'products:product_create' %}" class="btn btn-info rounded-pill px-4 py-2 fw-bold text-dark">
+        + Mahsulot qo'shish
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card border-0 shadow-lg rounded-4 bg-dark p-3">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nomi</th>
+                        <th>Kategoriya</th>
+                        <th>Tan narx</th>
+                        <th>Sotuv narx</th>
+                        <th>Ombor qoldiq</th>
+                        <th class="text-end">Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="fw-bold text-info">{{ p.title }}</td>
+                        <td>{{ p.category.name|default:"—" }}</td>
+                        <td>{{ p.cost_price }}</td>
+                        <td class="fw-bold text-success">{{ p.price }}</td>
+                        <td>
+                            <span class="badge {% if p.stock <= p.min_stock %}bg-danger{% else %}bg-primary{% endif %}">
+                                {{ p.stock }} {{ p.get_unit_display }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'products:product_update' p.id %}" class="btn btn-sm btn-outline-warning rounded-pill px-3 me-1">
+                                Tahrirlash
+                            </a>
+                            <form method="post" action="{% url 'products:product_delete' p.id %}" class="d-inline" onsubmit="return confirm('Mahsulotni oʻchirmoqchimisiz?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                    O'chirish
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Hozircha mahsulotlar mavjud emas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
