@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     # applar ro'yxati:
     'custom_auth',
     'products',
+    'sales',
 ]
 
 MIDDLEWARE = [
