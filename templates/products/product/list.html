@@ -4,11 +4,11 @@
 {% block content_title %}📦 Mahsulotlar va Ombor nazorati{% endblock %}
 
 {% block page_actions %}
-<div class="d-flex justify-content-end gap-2">
-    <a href="{% url 'products:category_list' %}" class="btn btn-outline-info rounded-pill px-3 py-2 fw-semibold">
+<div class="d-flex justify-content-end gap-2 flex-wrap">
+    <a href="{% url 'products:category_list' %}{% if current_shop %}?shop_id={{ current_shop.id }}{% endif %}" class="btn btn-outline-info rounded-pill px-3 py-2 fw-semibold">
         Kategoriyalar
     </a>
-    <a href="{% url 'products:product_create' %}" class="btn btn-info rounded-pill px-4 py-2 fw-bold text-dark">
+    <a href="{% url 'products:product_add' %}{% if current_shop %}?shop_id={{ current_shop.id }}{% endif %}" class="btn btn-info rounded-pill px-4 py-2 fw-bold text-dark">
         + Mahsulot qo'shish
     </a>
 </div>
@@ -36,8 +36,8 @@
                         <td>{{ forloop.counter }}</td>
                         <td class="fw-bold text-info">{{ p.title }}</td>
                         <td>{{ p.category.name|default:"—" }}</td>
-                        <td>{{ p.cost_price }}</td>
-                        <td class="fw-bold text-success">{{ p.price }}</td>
+                        <td>{{ p.cost_price|floatformat:0 }} so'm</td>
+                        <td class="fw-bold text-success">{{ p.price|floatformat:0 }} so'm</td>
                         <td>
                             <span class="badge {% if p.stock <= p.min_stock %}bg-danger{% else %}bg-primary{% endif %}">
                                 {{ p.stock }} {{ p.get_unit_display }}

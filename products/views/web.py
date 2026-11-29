@@ -7,6 +7,8 @@ from custom_auth.models import Role
 from ..forms import CategoryForm, ProductForm
 from ..models import Category, Product
 from .api import get_shop_for_user
+from django.db.models.deletion import ProtectedError
+from django.views.decorators.http import require_POST
 
 
 def owner_only(user):
@@ -23,7 +25,7 @@ def product_list_view(request):
         if shop
         else Product.objects.none()
     )
-    return render(request, 'products/product_list.html', {'products': products, 'shop': shop})
+    return render(request, 'products/product/list.html', {'products': products, 'shop': shop})
 
 
 @login_required
@@ -48,7 +50,7 @@ def product_create_view(request):
     else:
         form = ProductForm(shop=shop)
 
-    return render(request, 'products/product_form.html', {'form': form, 'shop': shop})
+    return render(request, 'products/product/form.html', {'form': form, 'shop': shop})
 
 
 @login_required
@@ -68,7 +70,7 @@ def product_update_view(request, pk):
     else:
         form = ProductForm(instance=product, shop=shop)
 
-    return render(request, 'products/product_form.html', {'form': form, 'shop': shop, 'product': product})
+    return render(request, 'products/product/form.html', {'form': form, 'shop': shop, 'product': product})
 
 
 @login_required
@@ -94,7 +96,7 @@ def category_list_view(request):
         if shop
         else Category.objects.none()
     )
-    return render(request, 'products/category_list.html', {'categories': categories, 'shop': shop})
+    return render(request, 'products/category/list.html', {'categories': categories, 'shop': shop})
 
 
 @login_required
@@ -119,4 +121,35 @@ def category_create_view(request):
     else:
         form = CategoryForm(shop=shop)
 
-    return render(request, 'products/category_form.html', {'form': form, 'shop': shop})
+    return render(request, 'products/category/form.html', {'form': form, 'shop': shop})
+
+
+@login_required
+def category_update_view(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+
+    if request.method == 'POST':
+        name = (request.POST.get('name') or '').strip()
+        if not name:
+            messages.error(request, "Kategoriya nomi bo'sh bo'lmasligi kerak!")
+            return render(request, 'products/category/form.html', {'category': category})
+
+        category.name = name
+        category.save()
+        messages.success(request, f"'{category.name}' kategoriyasi yangilandi!")
+        return redirect('products:category_list')
+
+    return render(request, 'products/category/form.html', {'category': category})
+
+
+@login_required
+@require_POST
+def category_delete_view(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    try:
+        name = category.name
+        category.delete()
+        messages.success(request, f"'{name}' kategoriyasi o'chirildi!")
+    except ProtectedError:
+        messages.error(request, "Bu kategoriyaga biriktirilgan mahsulotlar bor, avval ularni boshqa kategoriyaga o'tkazing.")
+    return redirect('products:category_list')

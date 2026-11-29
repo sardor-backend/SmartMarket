@@ -43,7 +43,7 @@
                                 {{ shop.name }}
                             </a>
                         </td>
-                        <td>{{ shop.shop_address|default:shop.address|default:"Kiritilmagan" }}</td>
+                        <td>{{ shop.shop_address|default:"Kiritilmagan" }}</td>
                         <td>{{ shop.employees.count|default:"0" }} ta</td>
                         <td class="text-end">
                             <a href="{% url 'dashboard:shop_edit' shop.id %}" class="btn btn-sm btn-outline-warning rounded-pill px-3 me-1">

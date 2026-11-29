@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 
 from custom_auth.forms import EmployeeCreateForm, ShopProfileForm, UserLoginForm, UserProfileForm
@@ -142,8 +143,11 @@ def shop_delete_view(request, shop_id):
         return redirect('custom_auth:profile_settings')
 
     shop = get_object_or_404(ShopProfile, id=shop_id, owner=request.user)
-    shop.delete()
-    messages.success(request, "Do'kon o'chirildi.")
+    try:
+        shop.delete()
+        messages.success(request, "Do'kon o'chirildi.")
+    except ProtectedError:
+        messages.error(request, "❌ Bu do'konni o'chirib bo'lmaydi! Bu do\'konda mahsulotlar va sotuvlar tarixi mavjud!")
     return redirect('custom_auth:profile_settings')
 
 
