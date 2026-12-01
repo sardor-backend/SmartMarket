@@ -26,6 +26,9 @@
                 <label class="form-label">F.I.O</label>
                 <input type="text" name="full_name" class="form-control bg-secondary text-white border-0" value="{{ request.user.full_name|default:'' }}">
             </div>
+                <a href="{% url 'custom_auth:password_change' %}" class="btn btn-outline-warning btn-sm">
+                    <i class="fas fa-key me-1"></i> Parolni o‘zgartirish
+                </a>
 
             <div class="mb-3">
                 <label class="form-label">Profil rasmini o'zgartirish</label>
