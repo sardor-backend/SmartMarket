@@ -15,7 +15,7 @@ class DashboardTests(TestCase):
         )
 
     def test_dashboard_requires_login(self):
-        url = reverse("dashboard:index")
+        url = reverse("custom_auth:profile_settings")
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
 

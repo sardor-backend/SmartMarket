@@ -16,13 +16,13 @@ class SaleTests(TestCase):
             is_active=True,
         )
         self.product = Product.objects.create(
-            name="Non",
+            title="Non",
             price=Decimal("3000.00"),
             stock=50,
+            owner=self.user,
         )
 
     def test_sale_created(self):
-        # Sale modelida qanday maydonlar borligiga qarab moslang (masalan: total_price, user/cashier)
         sale = Sale.objects.create(
             total_price=Decimal("6000.00"),
         )
