@@ -1,13 +1,19 @@
+# Python va Django
 *.pyc
 __pycache__/
+db.sqlite3
 media/
+staticfiles/
 
+# Virtual muhit
 venv/
 env/
 .venv/
 
+# Muhit o'zgaruvchilari (Eng muhimi!)
 .env
 
+# IDE va OS fayllari
 .vscode/
 .idea/
 .DS_Store
