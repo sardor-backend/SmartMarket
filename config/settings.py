@@ -15,10 +15,9 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'DEFAULT-SECRET-KE')
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG')
-
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
-
+DEBUG = os.getenv('DEBUG', 'False').strip().lower() in ('true', '1', 'yes')
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'smartmarketuz.onrender.com']
+CSRF_TRUSTED_ORIGINS = ['https://smartmarketuz.onrender.com']
 
 # Application definition
 
@@ -194,3 +193,6 @@ SWAGGER_SETTINGS = {
         }
     }
 }
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
