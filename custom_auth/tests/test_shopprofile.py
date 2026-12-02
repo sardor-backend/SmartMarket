@@ -1,27 +1,33 @@
+# custom_auth/tests/test_shopprofile.py
 from django.contrib.auth import get_user_model
+from django.test import TestCase
 from django.urls import reverse
-from rest_framework import status
-from rest_framework.test import APITestCase
 
-from custom_auth.models import Role, ShopProfile
+from custom_auth.models import ShopProfile
 
 User = get_user_model()
 
 
-class ShopProfileTests(APITestCase):
+class ShopProfileTests(TestCase):
     def setUp(self):
-        self.owner = User.objects.create_user(username='sardor_2026', password='20272028asd', role=Role.OWNER)
-        self.login_url = reverse('custom_auth:api_login')
-        self.shop = ShopProfile.objects.create(
-            owner=self.owner,
-            name='Namuna',
-            shop_address='Toshkent'
+        self.password = "Parol12345!"
+        self.user = User.objects.create_user(
+            username="shop_owner",
+            password=self.password,
+            is_active=True,
         )
-        self.url = reverse('custom_auth:shop_delete')
+        self.client.login(username="shop_owner", password=self.password)
+        self.shop = ShopProfile.objects.create(
+            owner=self.user,
+            name="Test Shop",
+        )
 
-
-
+    def test_shopprofile_created(self):
+        self.assertEqual(ShopProfile.objects.count(), 1)
+        self.assertEqual(self.shop.owner, self.user)
 
     def test_shopprofile_delete(self):
-        response = self.client.delete(self.url, shop_id=self.shop.id)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        url = reverse("custom_auth:shop_delete", kwargs={"shop_id": self.shop.id})
+        response = self.client.post(url)
+        self.assertIn(response.status_code, (200, 302))
+        self.assertFalse(ShopProfile.objects.filter(id=self.shop.id).exists())
