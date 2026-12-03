@@ -23,8 +23,9 @@ class CategoryForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
-        self.shop: ShopProfile | None = kwargs.pop('shop', None)
+        shop = kwargs.pop('shop', None)
         super().__init__(*args, **kwargs)
+        self.shop = shop or getattr(self.instance, 'shop', None)
         self.fields['parent'].required = False
 
         if self.shop is not None:

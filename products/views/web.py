@@ -127,15 +127,19 @@ def category_create_view(request):
 @login_required
 def category_update_view(request, pk):
     category = get_object_or_404(Category, pk=pk)
+    shop = getattr(category, 'shop', None) or getattr(request.user, 'shop', None)
 
     if request.method == 'POST':
-        form = CategoryForm(request.POST, request.FILES, instance=category)
+        form = CategoryForm(request.POST, request.FILES, instance=category, shop=shop)
         if form.is_valid():
-            form.save()
-            messages.success(request, f"'{category.name}' kategoriyasi yangilandi!")
+            obj = form.save(commit=False)
+            if shop is not None and not obj.shop_id:
+                obj.shop = shop
+            obj.save()
+            messages.success(request, f"'{obj.name}' kategoriyasi yangilandi!")
             return redirect('products:category_list')
     else:
-        form = CategoryForm(instance=category)
+        form = CategoryForm(instance=category, shop=shop)
 
     return render(request, 'products/category/form.html', {
         'form': form,
