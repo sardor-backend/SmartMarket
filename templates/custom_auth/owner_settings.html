@@ -20,21 +20,71 @@
                         👤
                     </div>
                 {% endif %}
+
+                <!-- Foydalanuvchining roli va bog'langan do'koni -->
+                <div class="mt-3 d-flex justify-content-center flex-wrap gap-2">
+                    <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-2 rounded-pill">
+                        <i class="fas fa-user-tag me-1"></i>
+                        {{ request.user.get_role_display|default:request.user.role }}
+                    </span>
+
+                    {% if shop or request.user.shop %}
+                        <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+                            <i class="fas fa-store me-1"></i>
+                            {{ shop.name|default:request.user.shop.name }}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning px-3 py-2 rounded-pill">
+                            <i class="fas fa-exclamation-circle me-1"></i>
+                            Do‘kon biriktirilmagan
+                        </span>
+                    {% endif %}
+                </div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">F.I.O</label>
                 <input type="text" name="full_name" class="form-control bg-secondary text-white border-0" value="{{ request.user.full_name|default:'' }}">
             </div>
+
+            <div class="mb-3">
                 <a href="{% url 'custom_auth:password_change' %}" class="btn btn-outline-warning btn-sm">
                     <i class="fas fa-key me-1"></i> Parolni o‘zgartirish
                 </a>
+            </div>
 
             <div class="mb-3">
                 <label class="form-label">Profil rasmini o'zgartirish</label>
                 <input type="file" name="avatar" class="form-control bg-secondary text-white border-0" accept="image/*">
             </div>
 
+            <!-- Xodimlar uchun bog'langan do'kon ma'lumoti (faqat ko'rish uchun) -->
+            {% if request.user.role != 'owner' and not request.user.is_superuser %}
+                <hr class="my-4 border-secondary opacity-50">
+                <h5 class="fw-bold mb-3 text-info">Ish joyi ma'lumotlari</h5>
+
+                <div class="p-3 rounded-3 border border-secondary bg-body-tertiary">
+                    <div class="mb-2">
+                        <small class="text-muted d-block">Bog'langan do'kon:</small>
+                        <span class="fw-bold text-white fs-6">
+                            <i class="fas fa-store text-success me-1"></i>
+                            {{ shop.name|default:request.user.shop.name|default:"Hali do‘konga biriktirilmagan" }}
+                        </span>
+                    </div>
+
+                    {% if shop.shop_address or request.user.shop.shop_address %}
+                        <div>
+                            <small class="text-muted d-block">Manzil:</small>
+                            <span class="text-light">
+                                <i class="fas fa-map-marker-alt text-warning me-1"></i>
+                                {{ shop.shop_address|default:request.user.shop.shop_address }}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Owner va Superuser uchun tahrirlash qismi -->
             {% if request.user.role == 'owner' or request.user.is_superuser %}
                 <hr class="my-4 border-secondary opacity-50">
                 <h5 class="fw-bold mb-3 text-primary">Do'kon sozlamalari</h5>
@@ -53,7 +103,8 @@
             <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold mt-3">Saqlash</button>
         </form>
 
-        {% if shop %}
+        <!-- Do'konni o'chirish faqat owner yoki superuserga ko'rinsin -->
+        {% if shop and request.user.role == 'owner' or shop and request.user.is_superuser %}
             <hr class="my-4 border-secondary opacity-50">
             <form method="post" action="{% url 'custom_auth:shop_delete' shop.id %}" onsubmit="return confirm('Doʻkonni oʻchirmoqchimisiz?');">
                 {% csrf_token %}
