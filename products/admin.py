@@ -52,6 +52,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = (
         'id',
         'title',
+        'image',
         'shop_link',
         'category_link',
         'price',

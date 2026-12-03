@@ -13,6 +13,7 @@ class UserAdmin(BaseUserAdmin):
         'username',
         'full_name',
         'role',
+        'connected_shops_display',
         'avatar_preview',
         'owned_shops_link',
         'working_shops_link',
@@ -22,7 +23,7 @@ class UserAdmin(BaseUserAdmin):
     )
     list_display_links = ('id', 'username')
     list_filter = ('role', 'is_active', 'is_staff', 'is_superuser')
-    search_fields = ('username', 'full_name')
+    search_fields = ('username', 'full_name', 'owned_shops__name', 'working_shops__name')
     ordering = ('-date_joined',)
     readonly_fields = ('date_joined', 'updated_at', 'last_login')
     actions = ('activate_users',)
@@ -63,6 +64,27 @@ class UserAdmin(BaseUserAdmin):
         ),
     )
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.prefetch_related('owned_shops', 'working_shops')
+
+    @admin.display(description="Bog'langan do'konlar")
+    def connected_shops_display(self, obj):
+        items = []
+
+        for shop in obj.owned_shops.all():
+            items.append(f"{shop.name} (Owner)")
+
+        for shop in obj.working_shops.all():
+            label = f"{shop.name} (Xodim)"
+            if label not in items:
+                items.append(label)
+
+        if not items:
+            return format_html('<span style="color: #9ca3af;">Biriktirilmagan</span>')
+
+        return format_html("<br>".join(items))
+
     @admin.display(description="Avatar")
     def avatar_preview(self, obj):
         if not obj.avatar:
@@ -95,7 +117,6 @@ class UserAdmin(BaseUserAdmin):
     def activate_users(self, request, queryset):
         updated = queryset.filter(is_active=False).update(is_active=True)
         self.message_user(request, f"{updated} ta foydalanuvchi faollashtirildi.")
-
 
 @admin.register(ShopProfile)
 class ShopProfileAdmin(admin.ModelAdmin):

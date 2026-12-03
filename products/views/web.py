@@ -129,18 +129,19 @@ def category_update_view(request, pk):
     category = get_object_or_404(Category, pk=pk)
 
     if request.method == 'POST':
-        name = (request.POST.get('name') or '').strip()
-        if not name:
-            messages.error(request, "Kategoriya nomi bo'sh bo'lmasligi kerak!")
-            return render(request, 'products/category/form.html', {'category': category})
+        form = CategoryForm(request.POST, request.FILES, instance=category)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"'{category.name}' kategoriyasi yangilandi!")
+            return redirect('products:category_list')
+    else:
+        form = CategoryForm(instance=category)
 
-        category.name = name
-        category.save()
-        messages.success(request, f"'{category.name}' kategoriyasi yangilandi!")
-        return redirect('products:category_list')
-
-    return render(request, 'products/category/form.html', {'category': category})
-
+    return render(request, 'products/category/form.html', {
+        'form': form,
+        'category': category,
+        'title': "Kategoriyani tahrirlash",
+    })
 
 @login_required
 @require_POST
