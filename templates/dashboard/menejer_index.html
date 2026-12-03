@@ -167,7 +167,7 @@
                                 <td class="fw-bold">{{ category.name }}</td>
                                 <td>{{ category.created_at|date:"d.m.Y"|default:"-" }}</td>
                                 <td class="text-end">
-                                    <a href="{% url 'products:category_edit' category.id %}" class="btn btn-sm btn-outline-warning rounded-pill">
+                                    <a href="{% url 'products:category_update' category.id %}" class="btn btn-sm btn-outline-warning rounded-pill">
                                         <i class="fas fa-edit me-1"></i> Tahrirlash
                                     </a>
                                 </td>
@@ -219,7 +219,7 @@
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-dark table-hover align-middle mb-0">
+                    <table class="table table-dark  align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>#</th>
